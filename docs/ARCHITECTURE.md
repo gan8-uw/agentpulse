@@ -78,6 +78,6 @@ On failure the wallet is left untouched.
 
 ## Deployment
 
-- Railway: one service, Root Directory `backend`, start command in `backend/railway.json`, health check `/health`, Python from `backend/.python-version`. Add a volume at `/data` and set `STATE_FILE=/data/state.json` so redeploys keep data.
+- Railway: one service, Root Directory `backend`, built from `backend/Dockerfile` (Python 3.11, pinned deps, uvicorn with `--proxy-headers`), one replica, health check `/health`. Steps: `backend/README.md`. Add a volume at `/data` and set `STATE_FILE=/data/state.json` so redeploys keep data.
 - Vercel: two projects, Root Directory `apps/dashboard` and `apps/demo-store`.
 - After deploying: put both Vercel URLs in the backend's `CORS_ORIGINS`; register the store with its Vercel URL so `fetch_page` can reach it.

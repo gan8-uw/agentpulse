@@ -49,3 +49,10 @@ def test_health_has_no_secrets(c, monkeypatch):
     body = c.get("/health").text
     assert "super-secret-value" not in body
     assert json.loads(body)["paypal"]["env"] == "sandbox"
+
+
+def test_mcp_path_without_slash_does_not_redirect(c):
+    H = {"Accept": "application/json, text/event-stream"}
+    for path in ("/mcp", "/mcp/"):
+        r = c.post(path, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, headers=H, follow_redirects=False)
+        assert r.status_code == 200, (path, r.status_code)

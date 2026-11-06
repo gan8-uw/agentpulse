@@ -47,6 +47,8 @@ scripts/             python -m scripts.<name> from backend/:
 - A new table in `store.py` must also be added to `store.TABLES`, or it won't be saved.
 - PayPal errors raise `paypal.PayPalError`; the app handler turns them into 402/502 with PayPal's `debug_id`. Don't catch them in routers unless you add context.
 - Local MCP clients may go through an HTTP proxy; set `NO_PROXY=localhost,127.0.0.1` if `scripts.e2e_agent` can't connect.
+- Deploy builds `Dockerfile` (not Nixpacks). Keep `requirements.txt` pinned; re-pin only after a clean 3.11 install passes `pytest`.
+- `/mcp` and `/mcp/` are served identically (middleware in `main.py`); don't remove it, the redirect breaks MCP clients behind Railway's proxy.
 - `/health` reports config status (PayPal configured, LLM providers, dev mode, persistence). Never add secrets to it.
 - NIM retires models (HTTP 410 "end of life"). If calls start failing, list models with `GET https://integrate.api.nvidia.com/v1/models` and test before switching; some listed models return 404 for our account.
 - `llm.chat(smart=True)` uses the slower, better model (insights); default is the fast model (judge). Keep the judge on the fast model.

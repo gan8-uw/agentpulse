@@ -65,6 +65,16 @@ if settings.dev_mode:
 app.mount("/mcp", mcp.streamable_http_app())
 
 
+@app.middleware("http")
+async def mcp_no_redirect(request: Request, call_next):
+    """Serve /mcp and /mcp/ the same. Otherwise /mcp 307-redirects, and behind Railway's proxy that redirect can
+    point at http:// and break MCP clients."""
+    if request.scope["path"] == "/mcp":
+        request.scope["path"] = "/mcp/"
+        request.scope["raw_path"] = b"/mcp/"
+    return await call_next(request)
+
+
 @app.get("/health")
 def health():
     """Config status for deploy checks. Never returns secrets."""
