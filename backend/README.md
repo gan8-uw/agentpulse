@@ -11,7 +11,7 @@ uvicorn app.main:app --reload --port 8000
 
 - REST docs: http://localhost:8000/docs
 - MCP endpoint: http://localhost:8000/mcp (streamable HTTP)
-- Storage is in-memory (`app/store.py`). Set `STATE_FILE` to keep data across restarts; on Railway add a volume at `/data` and set `STATE_FILE=/data/state.json`.
+- Storage is the dicts in `app/store.py`. Set `DATABASE_URL` (pooled Neon URL) and restarts load the last Postgres snapshot. `STATE_FILE` is the file fallback when `DATABASE_URL` is empty.
 - `GET /health` shows whether PayPal and LLM keys are configured, dev mode, and persistence. Use it after every deploy.
 - Rate limits (per minute): 60 MCP calls per agent, 300 visit logs per site, 20 signups per IP. Over the limit: HTTP 429 or an MCP tool error.
 
@@ -23,8 +23,7 @@ Layout: `routers/` REST endpoints, `mcp_server.py` agent tools, `services/paypal
 Railway builds `backend/Dockerfile` (set in `railway.json`): Python 3.11, pinned `requirements.txt`, one replica.
 
 1. New service from the GitHub repo. **Settings → Root Directory: `backend`**. Branch: whichever you deploy (`dev` or `gautham`).
-2. **Volume:** add one mounted at `/data`.
-3. **Variables:**
+2. **Variables:**
 
    | Var | Value |
    | --- | --- |
@@ -33,10 +32,10 @@ Railway builds `backend/Dockerfile` (set in `railway.json`): Python 3.11, pinned
    | `NVIDIA_API_KEY` | your key |
    | `LLM_PROVIDER` | `nim` |
    | `DEV_MODE` | `1` (demo backup for funding, D-017) |
-   | `STATE_FILE` | `/data/state.json` |
+   | `DATABASE_URL` | pooled Neon URL (host ends in `-pooler`) |
    | `CORS_ORIGINS` | the dashboard and store Vercel URLs, comma-separated, plus `http://localhost:3000,http://localhost:3001` |
 
-4. **Networking → Generate Domain.** Open `https://<domain>/health` and check: `paypal.configured: true`, `env: sandbox`, `llm_providers: ["nim"]`, `dev_mode: true`, `persistence: "file"`.
-5. Seed: `python -m scripts.seed --api https://<domain> --site-url <store URL> --dev`. Give Shamika `AGENTPULSE_SITE_KEY`; add `claude_connector_url` as a custom connector in Claude.
-6. Smoke test: `python -m scripts.e2e_agent --api https://<domain> --agent-key <agent_key>` (needs the store deployed).
+3. **Networking → Generate Domain.** Open `https://<domain>/health` and check: `paypal.configured: true`, `env: sandbox`, `llm_providers: ["nim"]`, `persistence: "postgres"`.
+4. Seed: `python -m scripts.seed --api https://<domain> --site-url <store URL> --dev`. Give Shamika `AGENTPULSE_SITE_KEY`; add `claude_connector_url` as a custom connector in Claude.
+5. Smoke test: `python -m scripts.e2e_agent --api https://<domain> --agent-key <agent_key>` (needs the store deployed).
 

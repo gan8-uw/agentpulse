@@ -39,13 +39,17 @@ def save(path: str) -> None:
     os.replace(tmp, p)
 
 
+def restore(data: dict) -> None:
+    """Replace every table from a snapshot. `dump()` is the matching shape."""
+    for name, (table, model) in TABLES.items():
+        table.clear()
+        table.update({k: model.model_validate(v) for k, v in data.get(name, {}).items()})
+
+
 def load(path: str) -> bool:
     p = Path(path)
     if not p.exists():
         return False
-    data = json.loads(p.read_text())
-    for name, (table, model) in TABLES.items():
-        table.clear()
-        table.update({k: model.model_validate(v) for k, v in data.get(name, {}).items()})
+    restore(json.loads(p.read_text()))
     log.info("loaded state from %s (%d campaigns, %d reports)", path, len(campaigns), len(reports))
     return True

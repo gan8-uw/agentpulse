@@ -62,5 +62,5 @@ users; precise geolocation; PayPal MCP / agent toolkit (we use REST only).
 ## Known risks and patches
 
 See the "Holes and patches" section in the PRD and `docs/ARCHITECTURE.md` (Security model).
-Open items: LLM report judge, opt-in toggle for sharing query and region, persistence (in-memory now),
+Open items: LLM report judge, opt-in toggle for sharing query and region, persistence (Neon when `DATABASE_URL` is set),
 money-transmitter question for production (answer: move to PayPal's multiparty/marketplace setup).

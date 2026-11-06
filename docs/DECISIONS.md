@@ -55,7 +55,7 @@ Decision: $0.08 default reward, 20% platform fee at capture, $0.50 demo redempti
 Why: Gives a visible business model and limits farming.
 
 ## D-009: In-memory storage for the hackathon
-Date: 2026-11-06 · By: Gautham · Status: Accepted
+Date: 2026-11-06 · By: Gautham · Status: Superseded by D-014, then D-018
 Decision: `backend/app/store.py` dicts; seed before demo recording. Postgres only if time allows.
 Why: Speed. Railway redeploys wipe data, so the demo must re-seed.
 
@@ -81,7 +81,7 @@ Decision: Gautham commits only on `gautham` as `gan8-uw`. Shamika commits only o
 Why: The repo has a shared `dev` branch and one branch per person. Direct commits to `main` bypassed the other owners.
 
 ## D-014: JSON snapshot persistence instead of a database
-Date: 2026-11-06 · By: Gautham · Status: Accepted · Refines D-009
+Date: 2026-11-06 · By: Gautham · Status: Kept as the fallback when DATABASE_URL is empty · Superseded by D-018
 Decision: Keep the in-memory store, and when `STATE_FILE` is set, load it at startup and save it every 5 seconds and on shutdown (atomic write). On Railway, the file lives on a volume at `/data`.
 Why: Redeploys no longer wipe the demo, without adding Postgres this close to the deadline.
 
@@ -99,3 +99,8 @@ Why: `meta/llama-3.3-70b-instruct` reached end of life on 2026-08-26 (HTTP 410).
 Date: 2026-11-06 · By: Gautham · Status: Accepted · Changes D-009's "off on the demo deploy" for DEV_MODE
 Decision: Build only what makes the sandbox demo reliable. The demo deploy keeps `DEV_MODE=1` so `/dev/fund` is a backup if PayPal approval fails on camera. Production concerns (KYC, live PayPal, money-transmitter rules, scaling) stay out of scope. MCP auth uses the agent key in the connector URL so Claude needs only a URL.
 Why: Only hackathon workability in sandbox matters.
+
+## D-018: Neon Postgres is the store when DATABASE_URL is set
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes D-014
+Decision: The routers still mutate the dicts in `store.py`. When `DATABASE_URL` is set, startup loads one `app_state` JSON snapshot from Neon and a 5-second timer writes it back. `STATE_FILE` is used only when `DATABASE_URL` is empty. The app uses the pooled URL and turns prepared statements off. `/health` reports `persistence: postgres`.
+Why: A Railway redeploy wipes memory, and a volume is another thing to mount. The Neon project is already there.

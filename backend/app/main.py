@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import store
+from . import db, store
 from .config import settings
 from .mcp_server import mcp
 from .routers import agents, campaigns, dev, sites, visits
@@ -18,11 +18,18 @@ log = logging.getLogger(__name__)
 SAVE_EVERY_S = 5
 
 
+def _persist() -> None:
+    if settings.database_url:
+        db.save()
+    elif settings.state_file:
+        store.save(settings.state_file)
+
+
 async def _autosave() -> None:
     while True:
         await asyncio.sleep(SAVE_EVERY_S)
         try:
-            store.save(settings.state_file)
+            await asyncio.to_thread(_persist)
         except Exception as e:
             log.warning("state save failed: %s", e)
 
@@ -30,7 +37,11 @@ async def _autosave() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     task = None
-    if settings.state_file:
+    if settings.database_url:
+        db.open_pool()
+        db.load()
+        task = asyncio.create_task(_autosave())
+    elif settings.state_file:
         store.load(settings.state_file)
         task = asyncio.create_task(_autosave())
     async with mcp.session_manager.run():
@@ -39,7 +50,8 @@ async def lifespan(app: FastAPI):
         task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await task
-        store.save(settings.state_file)
+        await asyncio.to_thread(_persist)
+    db.close_pool()
 
 
 app = FastAPI(title="AgentPulse API", lifespan=lifespan)
@@ -84,6 +96,6 @@ def health():
                    "env": "sandbox" if "sandbox" in settings.paypal_base_url else "LIVE"},
         "llm_providers": [p.name for p in llm.providers()],
         "dev_mode": settings.dev_mode,
-        "persistence": "file" if settings.state_file else "memory",
+        "persistence": "postgres" if settings.database_url else ("file" if settings.state_file else "memory"),
         "counts": {"campaigns": len(store.campaigns), "agents": len(store.agents), "reports": len(store.reports)},
     }

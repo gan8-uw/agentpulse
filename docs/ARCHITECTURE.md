@@ -18,7 +18,9 @@ Last updated: 2026-11-06 by Gautham
 | Demo store | `apps/demo-store/` | Partner site; `middleware.ts` signs and forwards visit logs | Backend `/visits/log` |
 | Dashboard | `apps/dashboard/` | Owner and agent UI, PayPal JS button | Backend REST |
 
-## Data model (`backend/app/models.py`, in-memory in `backend/app/store.py`)
+## Data model (`backend/app/models.py`, dicts in `backend/app/store.py`)
+
+Requests read and write the dicts. When `DATABASE_URL` is set, `app/db.py` loads and saves one Postgres snapshot of those dicts. Otherwise `STATE_FILE` does the same to a JSON file.
 
 | Entity | Key fields | Notes |
 | --- | --- | --- |
@@ -70,7 +72,8 @@ On failure the wallet is left untouched.
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
 | backend | `DEV_MODE` (`1` enables `/dev/fund`; kept on for the demo as a PayPal backup, D-017) | No |
 | backend | `MIN_REDEEM_USD` (default 0.25; must stay below 5 × reward) | No |
-| backend | `STATE_FILE` (JSON snapshot path, e.g. `/data/state.json` on a Railway volume) | No |
+| backend | `DATABASE_URL` (pooled Neon Postgres URL; host ends in `-pooler`) | No |
+| backend | `STATE_FILE` (JSON snapshot path; used only when `DATABASE_URL` is empty) | No |
 | backend | `RATE_MCP_PER_MIN`, `RATE_VISITS_PER_MIN`, `RATE_SIGNUP_PER_MIN` (defaults 60, 300, 20) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |
 | demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |
@@ -78,6 +81,6 @@ On failure the wallet is left untouched.
 
 ## Deployment
 
-- Railway: one service, Root Directory `backend`, built from `backend/Dockerfile` (Python 3.11, pinned deps, uvicorn with `--proxy-headers`), one replica, health check `/health`. Steps: `backend/README.md`. Add a volume at `/data` and set `STATE_FILE=/data/state.json` so redeploys keep data.
+- Railway: one service, Root Directory `backend`, built from `backend/Dockerfile` (Python 3.11, pinned deps, uvicorn with `--proxy-headers`), one replica, health check `/health`. Steps: `backend/README.md`. Set `DATABASE_URL` to the pooled Neon URL so redeploys keep data. `GET /health` then reports `persistence: postgres`.
 - Vercel: two projects, Root Directory `apps/dashboard` and `apps/demo-store`.
 - After deploying: put both Vercel URLs in the backend's `CORS_ORIGINS`; register the store with its Vercel URL so `fetch_page` can reach it.

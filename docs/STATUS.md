@@ -31,6 +31,7 @@ Now (M1):
 Next (M2): sandbox order round trip (`python -m scripts.paypal_order_demo`), client ID to Arpana, CORS for Vercel URLs
 
 Done:
+- 2026-11-06: Neon Postgres snapshot (`DATABASE_URL`, pooled). `/health` reports `persistence: postgres`. `STATE_FILE` remains the fallback
 - 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, LLM client (OpenRouter + NIM), docs, tests
 - 2026-11-06: end users sign up on MCP with `signup` (no key); reconnect at the returned `mcp_url`. Website signup stays `POST /sites`
 - 2026-11-06: deploy-ready: Dockerfile build, pinned deps (clean 3.11 install passes 40 tests), `/mcp` no-redirect fix, `--proxy-headers`

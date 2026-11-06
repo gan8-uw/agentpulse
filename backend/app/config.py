@@ -15,7 +15,8 @@ class Settings(BaseSettings):
     openrouter_model_smart: str = ""  # optional; empty = use openrouter_model
     llm_provider: str = "openrouter"  # primary: "openrouter" or "nim"; the other is the fallback if its key is set
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
-    state_file: str = ""  # e.g. /data/state.json on a Railway volume; empty = memory only
+    state_file: str = ""  # JSON snapshot path; used only when DATABASE_URL is empty
+    database_url: str = ""  # pooled Neon Postgres URL; empty = memory or STATE_FILE
     rate_mcp_per_min: int = 60      # per agent key
     rate_visits_per_min: int = 300  # per site key (one call per page the agent loads)
     rate_signup_per_min: int = 20   # per client IP, for POST /sites, /agents, /campaigns
