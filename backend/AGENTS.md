@@ -1,0 +1,47 @@
+# backend/AGENTS.md
+
+Owner: Gautham · Last updated: 2026-11-06 by Gautham
+Read the root `AGENTS.md` first.
+
+## Layout
+
+```
+app/
+  main.py            FastAPI app, CORS, router includes, mounts MCP at /mcp
+  config.py          Settings from env (.env locally, Railway vars in prod)
+  models.py          Pydantic models (Site, Campaign, Agent, Visit, Report, Credit, Payout)
+  store.py           In-memory dicts: the "database"
+  mcp_server.py      MCP tools: list_campaigns, start_visit, fetch_page, submit_feedback, get_wallet
+  routers/           REST: sites, campaigns, visits, agents
+  services/
+    paypal.py        The ONLY place that calls PayPal
+    llm.py           The ONLY place that calls an LLM (OpenRouter)
+    rewards.py       Report checks, wallet credits, redemption (the ONLY place money moves)
+    insights.py      Stats + LLM summary
+    visits.py        Path normalising, expiry, page recording
+tests/               pytest; uses FastAPI TestClient against the real app
+```
+
+## Patterns
+
+- **New REST endpoint:** add it to the right router, use Pydantic in/out models, then add a row to
+  `shared/contracts/api.md` in the same commit. Wallet or owner-sensitive routes need an auth header check.
+- **New MCP tool:** add `@mcp.tool()` in `mcp_server.py`. The first parameter is always `agent_key`, resolved with
+  `by_key()`. The docstring is what the agent reads, so state exactly what it does and its rules. List it in the contract.
+- **Money:** only `services/rewards.py` changes `balance_usd` or `wallet_usd` or creates `Credit`/`Payout`. Use `round(x, 2)`.
+- **LLM:** `await llm.chat(prompt, json_mode=True)` and parse defensively (wrap in try/except; fall back to non-LLM output).
+- **Errors:** raise `HTTPException` in routers; raise `ValueError` in MCP tools (surfaced to the agent as a tool error).
+
+## Gotchas
+
+- `mcp<2` is pinned on purpose (`docs/DECISIONS.md` D-007). Don't upgrade.
+- MCP DNS-rebinding protection is off so Railway domains work; auth is the agent key. Don't turn it back on without allowed hosts.
+- Data resets on every restart (in-memory). Tests must create their own data.
+- `fetch_page` makes real HTTP requests; tests that use it need network access.
+- Tests share one `TestClient` (the MCP session manager starts once per process) and clear `store` per test.
+
+## Test
+
+```bash
+pytest -q
+```

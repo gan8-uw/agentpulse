@@ -27,12 +27,24 @@ apps/demo-store --visit log--+   apps/dashboard
 The only integration points are the HTTP endpoints in `shared/contracts/api.md`.
 Frontends never call PayPal secrets; all server-side PayPal calls live in `backend/`.
 
+## Docs (start here, humans and AI agents)
+
+| Doc | What |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | Rules for working in this repo, including doc-editing rules (agents read this first) |
+| [`docs/PRODUCT.md`](docs/PRODUCT.md) | The idea, users, economics, scope |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, data model, flows, security model, env vars |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Append-only decision log |
+| [`docs/STATUS.md`](docs/STATUS.md) | Who is doing what; cross-folder requests |
+| [`docs/DEMO.md`](docs/DEMO.md) | Demo video script |
+| [`shared/contracts/api.md`](shared/contracts/api.md) | The API everyone codes against |
+
 ## Run locally
 
 ```bash
 # backend (http://localhost:8000, docs at /docs, MCP at /mcp)
 cd backend && python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && cp .env.example .env
+pip install -r requirements.txt -r requirements-dev.txt && cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 
 # frontends (run from repo root once: npm install)

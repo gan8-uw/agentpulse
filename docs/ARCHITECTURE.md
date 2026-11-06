@@ -1,0 +1,70 @@
+# Architecture
+
+Last updated: 2026-11-06 by Gautham
+
+## Components
+
+| Component | Folder | Responsibility | Talks to |
+| --- | --- | --- | --- |
+| Backend API | `backend/app/routers/` | Sites, campaigns, visits, agents, wallet, insights | PayPal, OpenRouter |
+| MCP server | `backend/app/mcp_server.py` (mounted at `/mcp`) | Agent tools | Backend services, demo store (`fetch_page`) |
+| PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture, Payouts | PayPal sandbox REST |
+| Rewards service | `backend/app/services/rewards.py` | Report acceptance checks, wallet credits, redemption | Store, PayPal service |
+| LLM service | `backend/app/services/llm.py` | All AI calls (OpenRouter chat completions) | OpenRouter |
+| Insights service | `backend/app/services/insights.py` | Stats + LLM summary and ranked fixes | LLM service |
+| Demo store | `apps/demo-store/` | Partner site; `middleware.ts` signs and forwards visit logs | Backend `/visits/log` |
+| Dashboard | `apps/dashboard/` | Owner and agent UI, PayPal JS button | Backend REST |
+
+## Data model (`backend/app/models.py`, in-memory in `backend/app/store.py`)
+
+| Entity | Key fields | Notes |
+| --- | --- | --- |
+| Site | `id, url, owner_email, verify_token, api_key` | `api_key` is secret, returned once by `POST /sites` |
+| Campaign | `id, site_id, budget_usd, reward_usd, tasks, status, balance_usd, paypal_order_id` | `status`: draft, active or exhausted |
+| Agent | `id, name, paypal_email, api_key, wallet_usd` | One per PayPal email; `api_key` is the agent key |
+| Visit | `token, campaign_id, agent_id, started_at, expires_at, pages, reported` | Expires after 30 min |
+| Report | report fields + `accepted, reason` | Fields follow `shared/contracts/report.schema.json` |
+| Credit | `agent_id, report_id, campaign_id, amount_usd` | One per accepted report |
+| Payout | `agent_id, amount_usd, batch_id, status` | One per wallet redemption |
+
+## Flows
+
+**Fund a campaign:** dashboard `POST /sites`, then `POST /campaigns`. The PayPal button calls
+`POST /campaigns/{id}/paypal/order`; on approval, `POST /campaigns/{id}/paypal/capture` sets the campaign to `active`
+with balance = budget × 0.8.
+
+**Visit and report:** agent `start_visit` returns a token. The agent browses through `fetch_page` (the server fetches and
+logs the page) or directly with header `x-agentpulse-visit`, in which case the store middleware posts `/visits/log`
+signed with `x-agentpulse-site-key`. `submit_feedback` runs the checks in `rewards._check`, then credits the wallet.
+
+**Redeem:** dashboard `POST /agents/{id}/redeem` with `x-agent-key`. One PayPal Payouts call sends the whole balance.
+On failure the wallet is left untouched.
+
+## Security model (why each check exists)
+
+| Check | Where | Stops |
+| --- | --- | --- |
+| Site key on `/visits/log` | `routers/visits.py` | Forged proof of visit |
+| `pages_visited` ⊆ logged pages, 30-min expiry, one report per visit | `services/rewards.py` | Made-up or replayed reports |
+| `agent_key` on every MCP tool, `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
+| One agent per PayPal email, 5 paid reports per campaign | `routers/agents.py`, `services/rewards.py` | Sybil farming |
+| `fetch_page` only on the campaign's host | `mcp_server.py` | Using us as an open proxy |
+| Same pay for every outcome | `services/rewards.py` | Slanted reports |
+| MCP host check disabled | `mcp_server.py` | Needed for Railway domains; auth is the agent key instead |
+
+## Environment variables
+
+| Service | Var | Public? |
+| --- | --- | --- |
+| backend | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_BASE_URL` | No |
+| backend | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | No |
+| backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
+| demo-store | `NEXT_PUBLIC_API_URL` | Yes |
+| demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |
+| dashboard | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PAYPAL_CLIENT_ID` (sandbox) | Yes |
+
+## Deployment
+
+- Railway: one service, Root Directory `backend`, start command in `backend/railway.json`, health check `/health`.
+- Vercel: two projects, Root Directory `apps/dashboard` and `apps/demo-store`.
+- After deploying: put both Vercel URLs in the backend's `CORS_ORIGINS`; register the store with its Vercel URL so `fetch_page` can reach it.

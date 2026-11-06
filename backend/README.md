@@ -4,7 +4,8 @@ FastAPI + MCP server + PayPal sandbox. Deploys to Railway (Root Directory `backe
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && cp .env.example .env
+pip install -r requirements.txt -r requirements-dev.txt && cp .env.example .env
+pytest -q
 uvicorn app.main:app --reload --port 8000
 ```
 

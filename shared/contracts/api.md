@@ -40,3 +40,7 @@ Economics: 20% platform fee on capture (a $10 campaign = $8.00 reward pool). Max
 
 Rewards accrue to a wallet the end user owns; they redeem it to PayPal from the dashboard.
 PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
+
+## Changelog
+
+- 2026-11-06 · Gautham · Initial contract: sites, campaigns, visits, agents, wallet, MCP tools, signed visit logs

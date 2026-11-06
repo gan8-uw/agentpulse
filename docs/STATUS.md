@@ -1,0 +1,65 @@
+# Status board
+
+Last updated: 2026-11-06 by Gautham
+
+Rules: edit **only your own section** at the end of each session. Anyone may add to "Requests". Move finished items
+to Done with the date. Keep it short.
+
+## Timeline
+
+| Day | Goal |
+| --- | --- |
+| Fri Nov 6 | Repo, contracts, PayPal sandbox apps, store skeleton |
+| Sat Nov 7 | Campaign funding with the PayPal button; store middleware live |
+| Sun Nov 8 | MCP tools used by a real agent; report submission |
+| Mon Nov 9 | **Full loop working end to end** (fund, visit, report, wallet, redeem) |
+| Tue Nov 10 | Dashboard insights, LLM judge, fix-and-rerun |
+| Wed Nov 11 | Deploy, seed script, README polish, record + upload video |
+| Thu Nov 12 | Submit on Devpost **before 12:00pm PT** |
+
+## Gautham: backend, MCP, PayPal
+
+Now:
+- [ ] Create PayPal sandbox app (business + personal test accounts); enable Payouts; fill `backend/.env`
+- [ ] Get OpenRouter key into `backend/.env`
+- [ ] Deploy backend to Railway
+
+Next:
+- [ ] LLM report judge in `services/rewards._check` (via `services/llm.py`)
+- [ ] Seed script (site, funded campaign, agent) for local and demo use
+- [ ] Optional: Postgres
+
+Done:
+- 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, OpenRouter client
+
+## Shamika: demo store
+
+Now:
+- [ ] Style the store; add 6 to 8 products with real-looking details
+- [ ] schema.org `Product` JSON-LD on product pages
+- [ ] `/returns` page behind the `DEMO_FIXED=1` env flag (the "fix" step in the demo)
+
+Next:
+- [ ] Deploy to Vercel; register the site against the backend; set `AGENTPULSE_SITE_KEY`
+
+Done:
+- (none yet)
+
+## Arpana: dashboard
+
+Now:
+- [ ] `/campaigns/new`: site signup, then campaign form, then PayPal button (fund)
+- [ ] `/campaigns/[id]`: stats, ranked fixes, reports feed
+
+Next:
+- [ ] `/agents`: register, show agent key + MCP config, wallet balance, Redeem button
+- [ ] Deploy to Vercel
+
+Done:
+- (none yet)
+
+## Requests (cross-folder; anyone adds, the owner resolves)
+
+| From | To | Request | Status |
+| --- | --- | --- | --- |
+| | | | |

@@ -1,0 +1,60 @@
+# Decisions log (append-only)
+
+Last updated: 2026-11-06 by Gautham
+
+Rules: add new entries at the bottom with the next number. Never edit or delete an old entry's text. To reverse one,
+add a new entry with `Supersedes D-00X` and set the old one's Status to `Superseded by D-00Y`.
+
+Template:
+
+```
+## D-0XX: <title>
+Date: YYYY-MM-DD · By: <name> · Status: Accepted
+Decision: <one or two sentences>
+Why: <one or two sentences>
+```
+
+## D-001: Monorepo with one folder per owner
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: `backend/` (Gautham), `apps/demo-store/` (Shamika), `apps/dashboard/` (Arpana), `shared/contracts/` (all).
+Why: Three people in parallel with one integration surface (the HTTP contract).
+
+## D-002: Stack
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: Next.js on Vercel for frontends; Python FastAPI on Railway for backend and MCP.
+Why: Team familiarity and fast hosted deploys.
+
+## D-003: All AI through OpenRouter
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: Every LLM call goes through `backend/app/services/llm.py` using OpenRouter; model set by `OPENROUTER_MODEL`.
+Why: One key, swappable models, one place to control prompts and cost.
+
+## D-004: PayPal via REST only, no PayPal MCP
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: Orders v2 to fund campaigns, Payouts to redeem wallets, sandbox only.
+Why: PayPal's flows are structured; the REST API is enough.
+
+## D-005: User-owned wallet instead of per-report payouts
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: Accepted reports credit a wallet owned by the end user, who redeems the whole balance to their PayPal.
+Why: The user ultimately owns the money; batching beats per-payout costs on $0.08 rewards.
+
+## D-006: Server-side proof of visit
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: Rewards rest only on evidence the server logged: signed site logs or `fetch_page`, matched against `pages_visited`.
+Why: Paying for reports invites fake reports.
+
+## D-007: Pin MCP SDK below 2.0
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: `mcp>=1.9,<2` using `FastMCP` with streamable HTTP.
+Why: 2.x renamed FastMCP and changed APIs; no time to migrate during the hackathon.
+
+## D-008: Economics
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: $0.08 default reward, 20% platform fee at capture, $0.50 demo redemption minimum, 5 paid reports per agent per campaign.
+Why: Gives a visible business model and limits farming.
+
+## D-009: In-memory storage for the hackathon
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: `backend/app/store.py` dicts; seed before demo recording. Postgres only if time allows.
+Why: Speed. Railway redeploys wipe data, so the demo must re-seed.
