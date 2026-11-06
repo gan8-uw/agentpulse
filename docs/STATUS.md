@@ -23,15 +23,15 @@ Full plan and checklist: `backend/PLAN.md` (milestones M1 to M6). Current milest
 
 Now (M1):
 - [ ] Push repo to GitHub, add Shamika and Arpana
-- [ ] PayPal sandbox app + 3 sandbox accounts; `scripts/paypal_check.py` green
+- [ ] PayPal sandbox app + 3 sandbox accounts; `python -m scripts.paypal_check` green
 - [ ] OpenRouter and/or NVIDIA NIM keys; `LLM_PROVIDER` set
-- [ ] `POST /dev/fund/{campaign_id}` (DEV_MODE only) for Arpana
 - [ ] Deploy to Railway; post the API URL here
 
-Next (M2): capture verification fix (P0), sandbox order round trip, client ID to Arpana, CORS for Vercel URLs
+Next (M2): sandbox order round trip (`python -m scripts.paypal_order_demo`), client ID to Arpana, CORS for Vercel URLs
 
 Done:
 - 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, LLM client (OpenRouter + NIM), docs, tests
+- 2026-11-06: capture verification (P0), `/dev/fund` for Arpana (run backend with `DEV_MODE=1`), seed/PayPal scripts, payout refresh, region
 
 ## Shamika: demo store
 

@@ -32,6 +32,20 @@ async def _post(path: str, body: dict | None = None) -> dict:
         return r.json()
 
 
+async def _get(path: str) -> dict:
+    headers = {"Authorization": f"Bearer {await _access_token()}"}
+    async with httpx.AsyncClient() as c:
+        r = await c.get(f"{settings.paypal_base_url}{path}", headers=headers)
+        r.raise_for_status()
+        return r.json()
+
+
+def approve_url(order_id: str) -> str:
+    """Where the buyer approves an order (used by scripts; the JS button handles this in the dashboard)."""
+    host = "www.sandbox.paypal.com" if "sandbox" in settings.paypal_base_url else "www.paypal.com"
+    return f"https://{host}/checkoutnow?token={order_id}"
+
+
 async def create_order(amount_usd: float, reference: str) -> str:
     d = await _post("/v2/checkout/orders", {
         "intent": "CAPTURE",
@@ -64,3 +78,9 @@ async def send_payout(email: str, amount_usd: float, note: str) -> dict:
     })
     h = d["batch_header"]
     return {"batch_id": h["payout_batch_id"], "status": h["batch_status"]}
+
+
+async def get_payout_batch(batch_id: str) -> str:
+    """Current batch status: PENDING, PROCESSING, SUCCESS, DENIED, CANCELED."""
+    d = await _get(f"/v1/payments/payouts/{batch_id}")
+    return d["batch_header"]["batch_status"]

@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 from .. import store
 from ..models import Agent, Payout
-from ..services import rewards
+from ..services import paypal, rewards
 
 router = APIRouter(prefix="/agents", tags=["agents"])
 
@@ -51,6 +51,22 @@ def wallet(agent_id: str, x_agent_key: str = Header(default="")):
         "credits": credits,
         "payouts": payouts,
     }
+
+
+@router.post("/{agent_id}/payouts/{payout_id}/refresh", response_model=Payout)
+async def refresh_payout(agent_id: str, payout_id: str, x_agent_key: str = Header(default="")):
+    """Ask PayPal for the payout batch's latest status (PENDING -> SUCCESS)."""
+    if x_agent_key != _get(agent_id).api_key:
+        raise HTTPException(401, "bad agent key")
+    p = store.payouts.get(payout_id)
+    if not p or p.agent_id != agent_id:
+        raise HTTPException(404)
+    if p.batch_id:
+        try:
+            p.status = await paypal.get_payout_batch(p.batch_id)
+        except Exception as e:
+            raise HTTPException(502, f"PayPal status check failed: {e}")
+    return p
 
 
 @router.post("/{agent_id}/redeem", response_model=Payout)

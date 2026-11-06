@@ -8,13 +8,13 @@ passed only when every box in its **Gate** is ticked. At the end of each session
 items into your section of `docs/STATUS.md`. Agents: follow root `AGENTS.md`; the plan is the to-do list, not permission
 to edit other folders.
 
-## Where things stand (Fri Nov 6, 12:40pm)
+## Where things stand (Fri Nov 6, 1:00pm)
 
-Already done and tested (`pytest -q`, 10 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
+Already done and tested (`pytest -q`, 20 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
 `submit_feedback`, `get_wallet`), wallet ledger, trust checks, PayPal client code (untested against sandbox),
-OpenRouter + NIM client with fallback (untested with real keys).
+OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests.
 
-Not done: anything touching real PayPal, real LLM, a real agent, or a deployed URL.
+Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Railway deploy, real agent runs.
 
 ## Milestones at a glance
 
@@ -50,11 +50,11 @@ Not done: anything touching real PayPal, real LLM, a real agent, or a deployed U
         **owner personal** (pays for campaigns), **agent-user personal** (wallet owner, receives payouts)
   - [ ] Note all three logins in a private note, **not** in the repo
   Done when: `scripts/paypal_check.py` (below) prints an access token.
-- [ ] **Write `backend/scripts/paypal_check.py`**: gets an OAuth token and prints the platform account balance or a
-      success message. Done when: it runs green locally.
+- [x] **Write `backend/scripts/paypal_check.py`**: gets an OAuth token and prints the platform account balance or a
+      success message. Done when: it runs green locally. *(Code done: `python -m scripts.paypal_check`; needs your keys to go green.)*
 - [ ] **LLM keys**: OpenRouter and/or NVIDIA NIM key in `.env`; set `LLM_PROVIDER`.
   Done when: `python -c "import asyncio; from app.services import llm; print(asyncio.run(llm.chat('say ok')))"` prints a reply.
-- [ ] **Dev-only funding endpoint** `POST /dev/fund/{campaign_id}`: marks a campaign active with the pool
+- [x] **Dev-only funding endpoint** `POST /dev/fund/{campaign_id}`: marks a campaign active with the pool
       (budget × 0.8). Only exists when `DEV_MODE=1`, and is off on the demo deploy. Add it to `api.md` marked "dev only".
   Done when: test passes with `DEV_MODE=1`, and the route returns 404 without it.
 - [ ] **Deploy to Railway**: service from GitHub, Root Directory `backend`, env vars set, `/health` green.
@@ -67,13 +67,13 @@ Not done: anything touching real PayPal, real LLM, a real agent, or a deployed U
 
 ## M2: Campaign funding in sandbox (Sat)
 
-- [ ] **P0 security fix in `routers/campaigns.py` capture:** today any `order_id` can activate any campaign. Before capturing, require
+- [x] **P0 security fix in `routers/campaigns.py` capture:** today any `order_id` can activate any campaign. Before capturing, require
       `order_id == campaign.paypal_order_id`; after capturing, check status `COMPLETED`, currency `USD`, amount equal to `budget_usd`,
       and `reference_id` equal to the campaign ID. Return 409 if the campaign is already active (makes capture idempotent).
   Done when: tests cover wrong order, wrong amount and double capture (PayPal calls mocked).
-- [ ] **Sandbox round trip script** `scripts/paypal_order_demo.py`: create campaign, then order, print the approve link,
-      wait for Enter, then capture. Done when: you approve as **owner personal** in the browser and the campaign goes `active` with $8.00.
-- [ ] Store the capture ID on the campaign (`paypal_capture_id`) for the audit trail and the demo screen.
+- [x] **Sandbox round trip script** `scripts/paypal_order_demo.py`: create campaign, then order, print the approve link,
+      wait for Enter, then capture. Done when: you approve as **owner personal** in the browser and the campaign goes `active` with $8.00. *(Code done; the box under Gate M2 needs the real sandbox run.)*
+- [x] Store the capture ID on the campaign (`paypal_capture_id`) for the audit trail and the demo screen.
 - [ ] Give Arpana the sandbox client ID (public) for `NEXT_PUBLIC_PAYPAL_CLIENT_ID`.
 - [ ] Set `CORS_ORIGINS` on Railway to include Arpana's and Shamika's Vercel preview URLs.
 
@@ -90,10 +90,10 @@ Not done: anything touching real PayPal, real LLM, a real agent, or a deployed U
 - [ ] **Agent prompt for the demo** in `docs/DEMO.md` (one paragraph the user types).
 - [ ] **`fetch_page` against Shamika's deployed store**: readable text, title, nothing broken by the HTML stripping.
       If the text is poor, switch to a better extractor (e.g. `selectolax`; log it in `DECISIONS.md`).
-- [ ] **Seed script** `scripts/seed.py --api <url>`: registers the store site, a campaign with tasks
+- [x] **Seed script** `scripts/seed.py --api <url>`: registers the store site, a campaign with tasks
       ("Find the returns policy", "Compare the two cheapest products"), and an agent. Prints the site key and agent key.
       Uses `/dev/fund` locally, a real PayPal capture otherwise.
-- [ ] Region: accept an optional coarse `region` on `/visits/log` (Shamika can pass Vercel's country header) and store it on the visit. Never store IP.
+- [x] Region: accept an optional coarse `region` on `/visits/log` (Shamika can pass Vercel's country header) and store it on the visit. Never store IP.
 
 **Gate M3:** [ ] agent finds a campaign, browses with `fetch_page`, and gets a report accepted on the deployed stack · [ ] seed script works
 
@@ -102,12 +102,12 @@ Not done: anything touching real PayPal, real LLM, a real agent, or a deployed U
 ## M4: Full loop end to end (Mon), the most important day
 
 - [ ] **Redeem in sandbox:** agent-user personal account receives the payout; the platform business account has enough sandbox balance.
-- [ ] **Payout status refresh:** `GET /v1/payments/payouts/{batch_id}` in `services/paypal.py`; endpoint
+- [x] **Payout status refresh:** `GET /v1/payments/payouts/{batch_id}` in `services/paypal.py`; endpoint
       `POST /agents/{id}/payouts/{payout_id}/refresh` (or refresh on wallet GET). Done when: the status moves PENDING to SUCCESS in the UI.
 - [ ] **Run the whole loop on deployed URLs** with Arpana and Shamika: fund, then agent visit, then report, then wallet, then insights, then redeem.
       Write down every bug in `docs/STATUS.md` with an owner.
 - [ ] **Contract freeze**: post "no breaking changes" in STATUS; additive only after this.
-- [ ] Tests for redeem (mocked PayPal): success zeroes the wallet; failure leaves it untouched; below minimum returns 400.
+- [x] Tests for redeem (mocked PayPal): success zeroes the wallet; failure leaves it untouched; below minimum returns 400.
 
 **Gate M4:** [ ] one complete loop done by a teammate without your help · [ ] payout visible in the sandbox account · [ ] `pytest -q` green
 

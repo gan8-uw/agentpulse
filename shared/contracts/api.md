@@ -10,7 +10,8 @@ Owner of implementation: Gautham. Consumers: Arpana (dashboard), Shamika (demo s
 | GET | `/sites/{site_id}` | | site |
 | POST | `/campaigns` | `{site_id, budget_usd, reward_usd, tasks: [str]}` | campaign (status `draft`) |
 | POST | `/campaigns/{id}/paypal/order` | | `{order_id}` for the PayPal JS button |
-| POST | `/campaigns/{id}/paypal/capture` | `{order_id}` | campaign (status `active`, balance set) |
+| POST | `/campaigns/{id}/paypal/capture` | `{order_id}` | campaign (status `active`, balance = budget × 0.8, `paypal_capture_id`). 409 if the order isn't this campaign's, the amount/reference doesn't match, or it's already funded |
+| POST | `/dev/fund/{id}` | | **Dev only** (`DEV_MODE=1`, 404 otherwise): activates a draft campaign without PayPal |
 | GET | `/campaigns?site_id=` | | `[campaign]` |
 | GET | `/campaigns/{id}/insights` | | `{summary, fixes: [{title, detail, count}], stats}` |
 | GET | `/campaigns/{id}/reports` | | `[report]` |
@@ -18,7 +19,7 @@ Owner of implementation: Gautham. Consumers: Arpana (dashboard), Shamika (demo s
 ## Visits (demo store middleware)
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
-| POST | `/visits/log` | `{visit_token, path, user_agent, ip}` + header `x-agentpulse-site-key` | `{ok}`; 401 without the right key |
+| POST | `/visits/log` | `{visit_token, path, user_agent?, ip?, region?}` (`region` coarse like `US` or `US-CA`; IP never stored) + header `x-agentpulse-site-key` | `{ok}`; 401 without the right key |
 
 The store forwards every request that carries header `x-agentpulse-visit: <token>`. Visits expire after 30 min.
 
@@ -27,6 +28,7 @@ The store forwards every request that carries header `x-agentpulse-visit: <token
 | --- | --- | --- | --- |
 | POST | `/agents` | `{name, paypal_email}` | `{id, api_key}`; one agent per PayPal email |
 | GET | `/agents/{id}/wallet` (header `x-agent-key`) | | `{balance_usd, lifetime_earned_usd, credits, payouts}` |
+| POST | `/agents/{id}/payouts/{payout_id}/refresh` (header `x-agent-key`) | | payout with latest PayPal batch status |
 | POST | `/agents/{id}/redeem` (header `x-agent-key`) | | payout (whole balance to the user's PayPal via Payouts, min $0.50) |
 
 ## MCP (agents) at `/mcp` (streamable HTTP). Every tool takes `agent_key`.
@@ -44,3 +46,4 @@ PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
 ## Changelog
 
 - 2026-11-06 · Gautham · Initial contract: sites, campaigns, visits, agents, wallet, MCP tools, signed visit logs
+- 2026-11-06 · Gautham · Capture verification + `paypal_capture_id`; dev-only `/dev/fund/{id}`; payout status refresh; optional coarse `region` on `/visits/log`

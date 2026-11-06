@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .mcp_server import mcp
-from .routers import agents, campaigns, sites, visits
+from .routers import agents, campaigns, dev, sites, visits
 
 
 @asynccontextmanager
@@ -23,6 +23,8 @@ app.add_middleware(
 )
 for r in (sites.router, campaigns.router, visits.router, agents.router):
     app.include_router(r)
+if settings.dev_mode:
+    app.include_router(dev.router)
 app.mount("/mcp", mcp.streamable_http_app())
 
 

@@ -44,6 +44,8 @@ On failure the wallet is left untouched.
 
 | Check | Where | Stops |
 | --- | --- | --- |
+| Capture must match the campaign's own order, amount (USD), `reference_id`; one capture only | `routers/campaigns.py` | Activating a campaign with someone else's or a cheaper payment |
+| `/dev/*` routes only when `DEV_MODE=1` | `main.py` | Free funding on the demo deploy |
 | Site key on `/visits/log` | `routers/visits.py` | Forged proof of visit |
 | `pages_visited` ⊆ logged pages, 30-min expiry, one report per visit | `services/rewards.py` | Made-up or replayed reports |
 | `agent_key` on every MCP tool, `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
@@ -60,6 +62,7 @@ On failure the wallet is left untouched.
 | backend | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | No |
 | backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `LLM_PROVIDER` (`openrouter` or `nim`) | No |
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
+| backend | `DEV_MODE` (`1` enables `/dev/fund`; off on the demo deploy) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |
 | demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |
 | dashboard | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PAYPAL_CLIENT_ID` (sandbox) | Yes |

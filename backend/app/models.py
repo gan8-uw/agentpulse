@@ -30,6 +30,7 @@ class Campaign(BaseModel):
     status: Literal["draft", "active", "exhausted"] = "draft"
     balance_usd: float = 0.0
     paypal_order_id: str | None = None
+    paypal_capture_id: str | None = None
 
 
 class Agent(BaseModel):

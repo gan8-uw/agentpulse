@@ -43,18 +43,45 @@ def list_campaigns(site_id: str | None = None):
 @router.post("/{cid}/paypal/order")
 async def create_order(cid: str):
     c = _get(cid)
+    if c.status != "draft":
+        raise HTTPException(409, "campaign already funded")
     c.paypal_order_id = await paypal.create_order(c.budget_usd, c.id)
     return {"order_id": c.paypal_order_id}
+
+
+def verify_capture(c: Campaign, res: dict) -> str:
+    """Check a PayPal capture response really paid for this campaign. Returns the capture ID or raises."""
+    if res.get("status") != "COMPLETED":
+        raise HTTPException(402, f"capture status {res.get('status')}")
+    try:
+        unit = res["purchase_units"][0]
+        cap = unit["payments"]["captures"][0]
+    except (KeyError, IndexError):
+        raise HTTPException(502, "unexpected PayPal capture response")
+    if unit.get("reference_id") != c.id:
+        raise HTTPException(409, "order belongs to a different campaign")
+    amount = cap.get("amount", {})
+    if amount.get("currency_code") != "USD" or abs(float(amount.get("value", 0)) - c.budget_usd) > 0.001:
+        raise HTTPException(409, "captured amount does not match campaign budget")
+    if cap.get("status") != "COMPLETED":
+        raise HTTPException(402, f"capture status {cap.get('status')}")
+    return cap["id"]
+
+
+def activate(c: Campaign) -> None:
+    # Reward pool = budget minus platform fee (e.g. $10 -> $8.00 = 100 reports at $0.08)
+    c.status, c.balance_usd = "active", round(c.budget_usd * (1 - PLATFORM_FEE), 2)
 
 
 @router.post("/{cid}/paypal/capture", response_model=Campaign)
 async def capture(cid: str, body: CaptureIn):
     c = _get(cid)
-    res = await paypal.capture_order(body.order_id)
-    if res.get("status") != "COMPLETED":
-        raise HTTPException(402, f"capture status {res.get('status')}")
-    # Reward pool = budget minus platform fee (e.g. $10 -> $8.00 = 100 reports at $0.08)
-    c.status, c.balance_usd = "active", round(c.budget_usd * (1 - PLATFORM_FEE), 2)
+    if c.status != "draft":
+        raise HTTPException(409, "campaign already funded")
+    if not c.paypal_order_id or body.order_id != c.paypal_order_id:
+        raise HTTPException(409, "order_id does not match this campaign's order")
+    c.paypal_capture_id = verify_capture(c, await paypal.capture_order(body.order_id))
+    activate(c)
     return c
 
 

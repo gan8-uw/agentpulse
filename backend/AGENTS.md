@@ -19,7 +19,11 @@ app/
     rewards.py       Report checks, wallet credits, redemption (the ONLY place money moves)
     insights.py      Stats + LLM summary
     visits.py        Path normalising, expiry, page recording
-tests/               pytest; uses FastAPI TestClient against the real app
+tests/               pytest; conftest.py holds the shared client + helpers; PayPal and LLM are mocked
+scripts/             python -m scripts.<name> from backend/:
+  paypal_check.py      M1: can we get a sandbox token?
+  paypal_order_demo.py M2: real sandbox approval round trip
+  seed.py              site + funded campaign + agent; prints keys (run after every deploy)
 ```
 
 ## Patterns
@@ -39,7 +43,8 @@ tests/               pytest; uses FastAPI TestClient against the real app
 - Data resets on every restart (in-memory). Tests must create their own data.
 - NIM models don't all support `response_format`; `llm.chat(json_mode=True)` handles that, so always use it rather than building requests yourself.
 - `fetch_page` makes real HTTP requests; tests that use it need network access.
-- Tests share one `TestClient` (the MCP session manager starts once per process) and clear `store` per test.
+- Tests share one `TestClient` from `tests/conftest.py` (the MCP session manager starts once per process) and clear `store` per test. Never create a second `TestClient(app)` in a test file.
+- `DEV_MODE` is read at startup, so `/dev/*` exists only if the env var was set when the app started.
 
 ## Test
 

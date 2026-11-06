@@ -4,6 +4,10 @@ from pydantic import BaseModel
 from .. import store
 from ..services.visits import record_page
 
+import re
+
+REGION = re.compile(r"[A-Za-z]{2}(-[A-Za-z0-9]{1,3})?")  # ISO country or country-subdivision
+
 router = APIRouter(prefix="/visits", tags=["visits"])
 
 
@@ -11,7 +15,8 @@ class VisitLog(BaseModel):
     visit_token: str
     path: str
     user_agent: str | None = None
-    ip: str | None = None
+    ip: str | None = None  # accepted for compatibility, never stored
+    region: str | None = None  # coarse only, e.g. "US" or "US-CA"
 
 
 @router.post("/log")
@@ -27,4 +32,6 @@ def log_visit(body: VisitLog, x_agentpulse_site_key: str = Header(default="")):
     if x_agentpulse_site_key != site.api_key:
         raise HTTPException(401, "bad site key")
     record_page(v, body.path)
+    if body.region and not v.region and REGION.fullmatch(body.region):
+        v.region = body.region.upper()
     return {"ok": True}
