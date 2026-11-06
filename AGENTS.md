@@ -76,15 +76,31 @@ npm run build             # must pass before any commit touching apps/
 
 ## 6. Git workflow
 
-- Branches: `gautham/<topic>`, `shamika/<topic>`, `arpana/<topic>`. PR into `main`. Don't force-push `main`.
-- You may create Git commits automatically when a task is done. Do not wait to be asked.
-- This repo's commits belong to the GitHub account `gan8-uw` (`gan8@uw.edu`). Use that repo-local identity. Do not change global `git config`, and do not pass `--author`.
+### Who may commit
+
+| Branch | Direct commits | How changes land |
+| --- | --- | --- |
+| `gautham` | Gautham only (GitHub `gan8-uw`) | Commit and push here |
+| `shamika` | Shamika only (GitHub `shamika-tissera`) | Commit and push here |
+| `arpana` | Arpana only | Commit and push here |
+| `dev` | Nobody | Pull request from `gautham`, `shamika`, or `arpana` |
+| `main` | Nobody | Pull request from `dev` only |
+
+Do not force-push `main` or `dev`. Do not commit or push on another person's branch.
+
+On your own branch, stay in your folder: Gautham `backend/`, Shamika `apps/demo-store/`, Arpana `apps/dashboard/`. Changes to `shared/contracts/` still need a team-chat agreement first.
+
+### Commits
+
+- You may create Git commits automatically when a task is done, only on your own branch from the table above. Do not wait to be asked. Do not commit to `main` or `dev`.
+- Gautham's commits on `gautham` use `gan8-uw` `<gan8@uw.edu>`. Shamika and Arpana use their own Git identity on their own branches. Do not change global `git config`, and do not pass `--author`.
+- `gh` operations that administer this repo use the `gan8-uw` account.
 - Never add Cursor, AI, or any agent as a co-author.
 - Never add `Co-authored-by` trailers, `Claude-Session` lines, or any other AI attribution to commit messages.
 - Commit messages: `<area>: <what changed>`, for example `backend: add LLM judge`, `dashboard: wallet page`,
   `contracts: add GET /campaigns/{id}/visits`, `docs: update status`. The message is only that subject and, if needed, a short body about the change.
 - One logical change per commit. Code and the docs it affects go in the **same** commit.
-- Pull `main` before starting a session; re-read `docs/STATUS.md` and `docs/DECISIONS.md` if they changed.
+- Pull your own branch before starting a session; re-read `docs/STATUS.md` and `docs/DECISIONS.md` if they changed.
 
 ## 7. Definition of done (for every task)
 

@@ -71,6 +71,11 @@ Decision: Agents may commit without being asked. Commits use the configured Git 
 Why: The last commit credited an agent. Authorship stays with the human who owns the repo.
 
 ## D-012: This repo commits as gan8-uw
-Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes the identity clause of D-011
+Date: 2026-11-06 · By: Gautham · Status: Accepted for the `gautham` branch · Supersedes the identity clause of D-011
 Decision: Commits in this repo use `gan8-uw` `<gan8@uw.edu>`. `gh` uses the `gan8-uw` account. Global Git config stays unchanged. D-011's ban on AI attribution still applies.
 Why: The GitHub repo is `gan8-uw/agentpulse`. Other configured identities were attaching commits to a different person.
+
+## D-013: One branch per person, no direct commits to dev or main
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes D-012 for `shamika` and `arpana`
+Decision: Gautham commits only on `gautham` as `gan8-uw`. Shamika commits only on `shamika` (`shamika-tissera`). Arpana commits only on `arpana`, with her own Git identity. `dev` accepts pull requests from those three branches only. `main` accepts pull requests from `dev` only. No force-push of `main` or `dev`.
+Why: The repo has a shared `dev` branch and one branch per person. Direct commits to `main` bypassed the other owners.

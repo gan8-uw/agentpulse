@@ -60,7 +60,7 @@ npm run dev:dashboard   # http://localhost:3000
 
 ## Git workflow
 
-- Branch per person: `gautham/...`, `shamika/...`, `arpana/...`; PR into `main`.
+- Direct commits only on `gautham`, `shamika`, and `arpana`, each by that person. `dev` takes pull requests from those branches. `main` takes pull requests from `dev`. See `AGENTS.md`.
 - Changing `shared/contracts/`? Post in the team chat first, update both sides in the same PR.
 
 ## License
