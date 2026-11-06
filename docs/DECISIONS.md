@@ -89,3 +89,8 @@ Why: Redeploys no longer wipe the demo, without adding Postgres this close to th
 Date: 2026-11-06 · By: Gautham · Status: Accepted · Changes the $0.50 demo minimum in D-008
 Decision: `MIN_REDEEM_USD` defaults to $0.25. A test enforces that it stays at or below what one campaign can pay one agent (5 × $0.08 = $0.40).
 Why: The sandbox run showed a user who did one campaign could never cash out under a $0.50 minimum.
+
+## D-016: NIM models: fast judge, smart insights, reasoning off
+Date: 2026-11-06 · By: Gautham · Status: Accepted
+Decision: Default NIM models are `nvidia/nemotron-3.5-bolt-e4b` for the report judge (~1s) and `deepseek-ai/deepseek-v4.1-flash` for owner insights (~10-25s), with reasoning turned off (`chat_template_kwargs.thinking=false`). Insights are cached per campaign and refreshed in the background, so `GET /insights` never waits on the LLM.
+Why: `meta/llama-3.3-70b-instruct` reached end of life on 2026-08-26 (HTTP 410). Reasoning models took 18-40s per call, too slow for per-report judging and page loads.

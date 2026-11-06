@@ -13,7 +13,7 @@ Owner of implementation: Gautham. Consumers: Arpana (dashboard), Shamika (demo s
 | POST | `/campaigns/{id}/paypal/capture` | `{order_id}` | campaign (status `active`, balance = budget × 0.8, `paypal_capture_id`). 409 if the order isn't this campaign's, the amount/reference doesn't match, or it's already funded |
 | POST | `/dev/fund/{id}` | | **Dev only** (`DEV_MODE=1`, 404 otherwise): activates a draft campaign without PayPal |
 | GET | `/campaigns?site_id=` | | `[campaign]` |
-| GET | `/campaigns/{id}/insights` | | `{summary, source: "llm"|"rules", fixes: [{title, detail, count, evidence: [report_id]}], stats: {reports, success_rate, outcomes, top_queries, most_missing, by_goal: {goal: [{at, outcome, report_id}]}, regions}}` |
+| GET | `/campaigns/{id}/insights?wait=false` | | Returns at once. `refreshing: true` = AI insights still being computed: show what you got and poll every ~5s until `refreshing: false`. `wait=true` blocks (~10-25s). Shape: `{summary, source: "llm"|"rules", refreshing, fixes: [{title, detail, count, evidence: [report_id]}], stats: {reports, success_rate, outcomes, top_queries, most_missing, by_goal: {goal: [{at, outcome, report_id}]}, regions}}` |
 | GET | `/campaigns/{id}/reports` | | `[report]` incl. `accepted, reason, judge_status (passed/rejected/skipped/not_run), judge_score` |
 
 ## Visits (demo store middleware)
@@ -49,3 +49,4 @@ PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
 - 2026-11-06 · Gautham · Capture verification + `paypal_capture_id`; dev-only `/dev/fund/{id}`; payout status refresh; optional coarse `region` on `/visits/log`
 - 2026-11-06 · Gautham · LLM judge fields on reports; duplicate reports rejected; insights add `source`, `evidence`, `by_goal`, `regions` (additive)
 - 2026-11-06 · Gautham · Redeem minimum lowered to $0.25 (`MIN_REDEEM_USD`), since one campaign pays one agent at most $0.40; PayPal errors return 402 (payer-fixable, e.g. `ORDER_NOT_APPROVED`) or 502 (outage) with `{detail, paypal: {name, issue, message, debug_id}}`
+- 2026-11-06 · Gautham · `/insights` returns at once with `refreshing` and accepts `?wait=true` (additive); AI insights refresh in the background after each accepted report

@@ -93,6 +93,7 @@ def reports(cid: str):
 
 
 @router.get("/{cid}/insights")
-async def campaign_insights(cid: str):
+async def campaign_insights(cid: str, wait: bool = False):
+    """Returns at once. If `refreshing` is true, AI insights are being computed: poll again in ~5s (or pass wait=true)."""
     _get(cid)
-    return await insights.summarize(cid)
+    return await insights.summarize(cid, wait=wait)

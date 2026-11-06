@@ -10,7 +10,9 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     openrouter_model: str = "anthropic/claude-sonnet-4.5"
     nvidia_api_key: str = ""
-    nvidia_model: str = "meta/llama-3.3-70b-instruct"
+    nvidia_model: str = "nvidia/nemotron-3.5-bolt-e4b"  # fast (~1s): report judge
+    nvidia_model_smart: str = "deepseek-ai/deepseek-v4.1-flash"  # slower (~12s), better: owner insights
+    openrouter_model_smart: str = ""  # optional; empty = use openrouter_model
     llm_provider: str = "openrouter"  # primary: "openrouter" or "nim"; the other is the fallback if its key is set
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
     state_file: str = ""  # e.g. /data/state.json on a Railway volume; empty = memory only

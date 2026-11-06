@@ -6,6 +6,7 @@ from .. import store
 from ..config import settings
 from ..models import Credit, Payout, Report, ReportIn
 from . import paypal
+from .insights import refresh_in_background
 from .judge import judge
 from .visits import is_live, normalize
 
@@ -70,6 +71,7 @@ async def submit(visit_token: str, data: ReportIn) -> tuple[Report, Credit | Non
     credit = Credit(agent_id=agent.id, report_id=report.id, campaign_id=campaign.id,
                     amount_usd=campaign.reward_usd)
     store.credits[credit.id] = credit
+    refresh_in_background(campaign.id)  # owner's AI insights are ready by the time they look
     return report, credit
 
 

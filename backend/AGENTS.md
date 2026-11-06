@@ -49,6 +49,9 @@ scripts/             python -m scripts.<name> from backend/:
 - PayPal errors raise `paypal.PayPalError`; the app handler turns them into 402/502 with PayPal's `debug_id`. Don't catch them in routers unless you add context.
 - Local MCP clients may go through an HTTP proxy; set `NO_PROXY=localhost,127.0.0.1` if `scripts.e2e_agent` can't connect.
 - `/health` reports config status (PayPal configured, LLM providers, dev mode, persistence). Never add secrets to it.
+- NIM retires models (HTTP 410 "end of life"). If calls start failing, list models with `GET https://integrate.api.nvidia.com/v1/models` and test before switching; some listed models return 404 for our account.
+- `llm.chat(smart=True)` uses the slower, better model (insights); default is the fast model (judge). Keep the judge on the fast model.
+- Tests blank all real keys (`conftest.py`), so they never call PayPal or an LLM even when `.env` has keys.
 - NIM models don't all support `response_format`; `llm.chat(json_mode=True)` handles that, so always use it rather than building requests yourself.
 - `fetch_page` makes real HTTP requests; tests that use it need network access.
 - Tests share one `TestClient` from `tests/conftest.py` (the MCP session manager starts once per process) and clear `store` per test. Never create a second `TestClient(app)` in a test file.

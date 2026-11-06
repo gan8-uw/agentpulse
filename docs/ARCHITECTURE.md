@@ -11,7 +11,7 @@ Last updated: 2026-11-06 by Gautham
 | PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture (with `PayPal-Request-Id`), Payouts + batch status; errors become `PayPalError` (402 payer-fixable / 502 outage) | PayPal sandbox REST |
 | Rewards service | `backend/app/services/rewards.py` | Report acceptance checks, wallet credits, redemption | Store, PayPal service |
 | LLM service | `backend/app/services/llm.py` | All AI calls; primary provider from `LLM_PROVIDER`, falls back to the other | OpenRouter, NVIDIA NIM |
-| Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence; rule-based fallback | LLM service |
+| Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence. Returns instantly (rule-based or cached); the smart model refreshes in the background after each accepted report | LLM service |
 | Rate limiter | `backend/app/services/ratelimit.py` | Per-minute limits: MCP per agent, visit logs per site, signups per IP | n/a |
 | Judge service | `backend/app/services/judge.py` | LLM scores each report 0 to 1 against logged page text; below 0.5 rejected; fails open | LLM service |
 | Prompts | `backend/app/services/prompts.py` | Every LLM prompt | n/a |
@@ -65,7 +65,8 @@ On failure the wallet is left untouched.
 | --- | --- | --- |
 | backend | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_BASE_URL` | No |
 | backend | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | No |
-| backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `LLM_PROVIDER` (`openrouter` or `nim`) | No |
+| backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL` (fast, judge), `NVIDIA_MODEL_SMART` (insights), `LLM_PROVIDER` (`openrouter` or `nim`) | No |
+| backend | `OPENROUTER_MODEL_SMART` (optional; defaults to `OPENROUTER_MODEL`) | No |
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
 | backend | `DEV_MODE` (`1` enables `/dev/fund`; off on the demo deploy) | No |
 | backend | `MIN_REDEEM_USD` (default 0.25; must stay below 5 × reward) | No |

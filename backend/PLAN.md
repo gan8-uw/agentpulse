@@ -8,7 +8,10 @@ passed only when every box in its **Gate** is ticked. At the end of each session
 items into your section of `docs/STATUS.md`. Agents: follow root `AGENTS.md`; the plan is the to-do list, not permission
 to edit other folders.
 
-## Where things stand (Fri Nov 6, 1:30pm)
+## Where things stand (Fri Nov 6, 2:00pm)
+
+LLM live on NVIDIA NIM (D-016): judge passed honest reports (0.6-0.8) and rejected a junk one (0.3, invented CEO email) in ~0.8s; AI insights produced 3 specific fixes with evidence; `/insights` always answers in <30ms.
+
 
 Verified against **real PayPal sandbox** (local backend): OAuth token; Orders v2 create (capture correctly refused as `ORDER_NOT_APPROVED` until a buyer approves); Payouts end to end (PENDING → PROCESSING → SUCCESS, wallet zeroed). Verified with a **real MCP client** against the real demo store: list → start_visit → fetch_page → submit → wallet, 4 reports, insights rank "returns policy" #1, then a real sandbox payout of $0.32. Run it yourself: see `scripts/e2e_agent.py`.
 
@@ -65,7 +68,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
   Done when: `https://<railway-url>/docs` loads and `<railway-url>/mcp` answers `tools/list`.
 - [ ] Post the API URL in `docs/STATUS.md`.
 
-**Gate M1:** [ ] Railway `/health` ok · [x] PayPal token ok · [ ] LLM reply ok · [ ] teammates have the URL
+**Gate M1:** [ ] Railway `/health` ok · [x] PayPal token ok · [x] LLM reply ok · [ ] teammates have the URL
 
 ---
 
