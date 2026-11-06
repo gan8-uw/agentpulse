@@ -1,0 +1,23 @@
+---
+description: Git commit identity and attribution
+alwaysApply: true
+---
+
+# Git commits
+
+- You may create Git commits automatically when a task is done. Do not wait to be asked.
+- This repo's commits belong to the GitHub account `gan8-uw` (`gan8@uw.edu`). Use that repo-local identity. Do not change global `git config`, and do not pass `--author`.
+- `gh` operations for this repo use the `gan8-uw` account.
+- Never add Cursor, AI, or any agent as a co-author.
+- Never add `Co-authored-by` trailers, `Claude-Session` lines, or any other AI attribution to commit messages.
+
+```
+# bad
+backend: add NIM fallback
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
+Claude-Session: https://claude.ai/code/session_example
+
+# good
+backend: add NIM fallback
+```

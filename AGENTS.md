@@ -77,8 +77,12 @@ npm run build             # must pass before any commit touching apps/
 ## 6. Git workflow
 
 - Branches: `gautham/<topic>`, `shamika/<topic>`, `arpana/<topic>`. PR into `main`. Don't force-push `main`.
+- You may create Git commits automatically when a task is done. Do not wait to be asked.
+- This repo's commits belong to the GitHub account `gan8-uw` (`gan8@uw.edu`). Use that repo-local identity. Do not change global `git config`, and do not pass `--author`.
+- Never add Cursor, AI, or any agent as a co-author.
+- Never add `Co-authored-by` trailers, `Claude-Session` lines, or any other AI attribution to commit messages.
 - Commit messages: `<area>: <what changed>`, for example `backend: add LLM judge`, `dashboard: wallet page`,
-  `contracts: add GET /campaigns/{id}/visits`, `docs: update status`.
+  `contracts: add GET /campaigns/{id}/visits`, `docs: update status`. The message is only that subject and, if needed, a short body about the change.
 - One logical change per commit. Code and the docs it affects go in the **same** commit.
 - Pull `main` before starting a session; re-read `docs/STATUS.md` and `docs/DECISIONS.md` if they changed.
 

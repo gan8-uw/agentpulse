@@ -64,3 +64,13 @@ Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes D-003
 Decision: `services/llm.py` supports OpenRouter and NVIDIA NIM (both OpenAI-compatible). `LLM_PROVIDER` picks the
 primary; if it fails or has no key, the other is used when its key is set. All AI calls still go through `llm.chat()`.
 Why: Redundancy during the demo and access to NIM-hosted models.
+
+## D-011: Commits use the human's Git identity only
+Date: 2026-11-06 · By: Gautham · Status: Accepted; identity clause superseded by D-012
+Decision: Agents may commit without being asked. Commits use the configured Git identity. No `Co-authored-by`, `Claude-Session`, or other AI attribution.
+Why: The last commit credited an agent. Authorship stays with the human who owns the repo.
+
+## D-012: This repo commits as gan8-uw
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes the identity clause of D-011
+Decision: Commits in this repo use `gan8-uw` `<gan8@uw.edu>`. `gh` uses the `gan8-uw` account. Global Git config stays unchanged. D-011's ban on AI attribution still applies.
+Why: The GitHub repo is `gan8-uw/agentpulse`. Other configured identities were attaching commits to a different person.
