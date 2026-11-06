@@ -6,11 +6,11 @@ Last updated: 2026-11-06 by Gautham
 
 | Component | Folder | Responsibility | Talks to |
 | --- | --- | --- | --- |
-| Backend API | `backend/app/routers/` | Sites, campaigns, visits, agents, wallet, insights | PayPal, OpenRouter |
+| Backend API | `backend/app/routers/` | Sites, campaigns, visits, agents, wallet, insights | PayPal, LLM service |
 | MCP server | `backend/app/mcp_server.py` (mounted at `/mcp`) | Agent tools | Backend services, demo store (`fetch_page`) |
 | PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture, Payouts | PayPal sandbox REST |
 | Rewards service | `backend/app/services/rewards.py` | Report acceptance checks, wallet credits, redemption | Store, PayPal service |
-| LLM service | `backend/app/services/llm.py` | All AI calls (OpenRouter chat completions) | OpenRouter |
+| LLM service | `backend/app/services/llm.py` | All AI calls; primary provider from `LLM_PROVIDER`, falls back to the other | OpenRouter, NVIDIA NIM |
 | Insights service | `backend/app/services/insights.py` | Stats + LLM summary and ranked fixes | LLM service |
 | Demo store | `apps/demo-store/` | Partner site; `middleware.ts` signs and forwards visit logs | Backend `/visits/log` |
 | Dashboard | `apps/dashboard/` | Owner and agent UI, PayPal JS button | Backend REST |
@@ -58,6 +58,7 @@ On failure the wallet is left untouched.
 | --- | --- | --- |
 | backend | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_BASE_URL` | No |
 | backend | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | No |
+| backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `LLM_PROVIDER` (`openrouter` or `nim`) | No |
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |
 | demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |

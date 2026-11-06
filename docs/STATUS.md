@@ -21,7 +21,7 @@ to Done with the date. Keep it short.
 
 Now:
 - [ ] Create PayPal sandbox app (business + personal test accounts); enable Payouts; fill `backend/.env`
-- [ ] Get OpenRouter key into `backend/.env`
+- [ ] Get OpenRouter and/or NVIDIA NIM keys into `backend/.env` (set `LLM_PROVIDER`)
 - [ ] Deploy backend to Railway
 
 Next:

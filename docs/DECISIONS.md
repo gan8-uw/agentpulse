@@ -25,7 +25,7 @@ Decision: Next.js on Vercel for frontends; Python FastAPI on Railway for backend
 Why: Team familiarity and fast hosted deploys.
 
 ## D-003: All AI through OpenRouter
-Date: 2026-11-06 · By: Gautham · Status: Accepted
+Date: 2026-11-06 · By: Gautham · Status: Superseded by D-010
 Decision: Every LLM call goes through `backend/app/services/llm.py` using OpenRouter; model set by `OPENROUTER_MODEL`.
 Why: One key, swappable models, one place to control prompts and cost.
 
@@ -58,3 +58,9 @@ Why: Gives a visible business model and limits farming.
 Date: 2026-11-06 · By: Gautham · Status: Accepted
 Decision: `backend/app/store.py` dicts; seed before demo recording. Postgres only if time allows.
 Why: Speed. Railway redeploys wipe data, so the demo must re-seed.
+
+## D-010: NVIDIA NIM as an alternative LLM provider
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes D-003
+Decision: `services/llm.py` supports OpenRouter and NVIDIA NIM (both OpenAI-compatible). `LLM_PROVIDER` picks the
+primary; if it fails or has no key, the other is used when its key is set. All AI calls still go through `llm.chat()`.
+Why: Redundancy during the demo and access to NIM-hosted models.

@@ -15,7 +15,7 @@ app/
   routers/           REST: sites, campaigns, visits, agents
   services/
     paypal.py        The ONLY place that calls PayPal
-    llm.py           The ONLY place that calls an LLM (OpenRouter)
+    llm.py           The ONLY place that calls an LLM (OpenRouter or NVIDIA NIM, with fallback)
     rewards.py       Report checks, wallet credits, redemption (the ONLY place money moves)
     insights.py      Stats + LLM summary
     visits.py        Path normalising, expiry, page recording
@@ -37,6 +37,7 @@ tests/               pytest; uses FastAPI TestClient against the real app
 - `mcp<2` is pinned on purpose (`docs/DECISIONS.md` D-007). Don't upgrade.
 - MCP DNS-rebinding protection is off so Railway domains work; auth is the agent key. Don't turn it back on without allowed hosts.
 - Data resets on every restart (in-memory). Tests must create their own data.
+- NIM models don't all support `response_format`; `llm.chat(json_mode=True)` handles that, so always use it rather than building requests yourself.
 - `fetch_page` makes real HTTP requests; tests that use it need network access.
 - Tests share one `TestClient` (the MCP session manager starts once per process) and clear `store` per test.
 

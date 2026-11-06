@@ -24,7 +24,7 @@ async def summarize(campaign_id: str) -> dict:
     s = stats(campaign_id)
     fixes = [{"title": f"Add clear info: {m}", "detail": "", "count": n} for m, n in s["most_missing"]]
     summary = ""
-    if settings.openrouter_api_key and s["reports"]:
+    if llm.providers() and s["reports"]:
         rs = [r.model_dump(mode="json") for r in store.reports.values()
               if r.campaign_id == campaign_id and r.accepted][:50]
         text = await llm.chat(

@@ -14,4 +14,4 @@ uvicorn app.main:app --reload --port 8000
 - Storage is in-memory (`app/store.py`) to start; swap for Railway Postgres if time allows.
 
 Layout: `routers/` REST endpoints, `mcp_server.py` agent tools, `services/paypal.py` Orders + Payouts,
-`services/insights.py` LLM summary, `services/llm.py` OpenRouter client (all AI calls go here), `services/rewards.py` report acceptance, wallet credits, PayPal redemption.
+`services/insights.py` LLM summary, `services/llm.py` LLM client: OpenRouter or NVIDIA NIM with fallback (all AI calls go here), `services/rewards.py` report acceptance, wallet credits, PayPal redemption.

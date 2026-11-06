@@ -5,5 +5,5 @@ alwaysApply: true
 
 Read and follow `AGENTS.md` at the repo root before any change, then the `AGENTS.md` in the folder you are editing.
 Key rules: stay inside your owner's folder; PayPal only in `backend/app/services/paypal.py` (sandbox, REST);
-all AI calls through OpenRouter in `backend/app/services/llm.py`; integrate only via `shared/contracts/api.md`;
+all AI calls through `llm.chat()` in `backend/app/services/llm.py` (OpenRouter or NVIDIA NIM); integrate only via `shared/contracts/api.md`;
 follow the doc-editing rules in AGENTS.md section 8 (smallest edit, DECISIONS.md append-only, code and docs in one commit).

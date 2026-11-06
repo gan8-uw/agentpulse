@@ -49,7 +49,7 @@ submit a structured report, and earn a reward into a wallet the end user owns. T
 ## In scope for Nov 12
 
 - Demo store with a planted gap (no returns policy)
-- Backend: REST API, MCP server, wallet ledger, PayPal Orders + Payouts, OpenRouter insights + report judge
+- Backend: REST API, MCP server, wallet ledger, PayPal Orders + Payouts, LLM insights + report judge (OpenRouter or NVIDIA NIM)
 - Dashboard: site signup, fund campaign, insights, reports feed, agent setup, wallet + redeem
 - Hosted on Vercel + Railway, public GitHub repo, MIT license, demo video
 

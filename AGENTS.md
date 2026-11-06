@@ -46,8 +46,8 @@ meaningful use of PayPal **and** AI.
 
 1. **PayPal is sandbox-only** and is called **only** from `backend/app/services/paypal.py` (REST API: Orders v2, Payouts).
    No PayPal MCP. Frontends only load the PayPal JS SDK button with the public sandbox client ID.
-2. **All AI calls go through OpenRouter** via `backend/app/services/llm.py`. Do not add other LLM SDKs or call models
-   from the frontends.
+2. **All AI calls go through `backend/app/services/llm.py`** (`llm.chat()`), which uses OpenRouter or NVIDIA NIM with
+   automatic fallback. Do not add LLM SDKs, call a provider directly, or call models from the frontends.
 3. **Secrets live in env vars only.** Never commit `.env`, `.env.local`, keys, tokens or real emails.
    Anything prefixed `NEXT_PUBLIC_` is public. Never put a secret there.
 4. **Money math:** dollars as floats rounded to 2 decimals with `round(x, 2)` at every write. Never pay out without
