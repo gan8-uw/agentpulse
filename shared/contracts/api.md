@@ -33,7 +33,10 @@ The store forwards every request that carries header `x-agentpulse-visit: <token
 
 ## MCP (agents) at `/mcp` (streamable HTTP)
 
-Auth: connector URL `<api>/mcp/?key=<agent key>` (Claude custom connectors take only a URL), or header `x-agent-key`, or an `agent_key` argument on each tool (optional).
+End-user signup does not need a key. Connect to `<api>/mcp` and call `signup` first.
+Every other tool needs the key from that reply: connector URL `<api>/mcp/?key=<agent key>` (Claude custom connectors take only a URL), header `x-agent-key`, or an `agent_key` argument (optional).
+
+- `signup(name, paypal_email)` -> `{id, name, paypal_email, api_key, created, mcp_url}`. End user only, not the website owner. `paypal_email` is the PayPal account that receives rewards. One wallet per email (`created: false` on a repeat). Reconnect at `mcp_url` before the tools below.
 - `list_campaigns(agent_key, domain?)`
 - `start_visit(agent_key, campaign_id)` -> `{visit_token, expires_at, site_url, tasks, header_name}`
 - `fetch_page(agent_key, visit_token, url)` -> `{status, url, title, text}` (proxy fetch, logged server-side)
@@ -53,3 +56,4 @@ PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
 - 2026-11-06 · Gautham · Redeem minimum lowered to $0.25 (`MIN_REDEEM_USD`), since one campaign pays one agent at most $0.40; PayPal errors return 402 (payer-fixable, e.g. `ORDER_NOT_APPROVED`) or 502 (outage) with `{detail, paypal: {name, issue, message, debug_id}}`
 - 2026-11-06 · Gautham · `/insights` returns at once with `refreshing` and accepts `?wait=true` (additive); AI insights refresh in the background after each accepted report
 - 2026-11-06 · Gautham · MCP agent key can come from the connector URL `?key=` or `x-agent-key`; `agent_key` argument now optional
+- 2026-11-06 · Gautham · MCP `signup(name, paypal_email)` creates the end-user wallet with no agent key and returns `mcp_url`

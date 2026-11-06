@@ -32,6 +32,7 @@ Next (M2): sandbox order round trip (`python -m scripts.paypal_order_demo`), cli
 
 Done:
 - 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, LLM client (OpenRouter + NIM), docs, tests
+- 2026-11-06: end users sign up on MCP with `signup` (no key); reconnect at the returned `mcp_url`. Website signup stays `POST /sites`
 - 2026-11-06: deploy-ready: Dockerfile build, pinned deps (clean 3.11 install passes 40 tests), `/mcp` no-redirect fix, `--proxy-headers`
 - 2026-11-06: scope is the sandbox demo (D-017); Claude connector needs only `<api>/mcp/?key=<agent key>`; `/dev/fund` stays on as a PayPal backup
 - 2026-11-06: AI live on NVIDIA NIM (judge ~1s, insights in background). Arpana: `/insights` now has `refreshing`; poll every 5s while it's true
@@ -70,4 +71,4 @@ Done:
 
 | From | To | Request | Status |
 | --- | --- | --- | --- |
-| | | | |
+| Gautham | Arpana | End-user signup is also MCP `signup` (no key). `POST /agents` is unchanged. No dashboard change required. | noted |

@@ -11,7 +11,7 @@ app/
   config.py          Settings from env (.env locally, Railway vars in prod)
   models.py          Pydantic models (Site, Campaign, Agent, Visit, Report, Credit, Payout)
   store.py           In-memory dicts: the "database"; optional JSON snapshot to STATE_FILE (autosave every 5s)
-  mcp_server.py      MCP tools: list_campaigns, start_visit, fetch_page, submit_feedback, get_wallet
+  mcp_server.py      MCP tools: signup, list_campaigns, start_visit, fetch_page, submit_feedback, get_wallet
   routers/           REST: sites, campaigns, visits, agents
   services/
     paypal.py        The ONLY place that calls PayPal

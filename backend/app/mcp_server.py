@@ -1,6 +1,7 @@
 """MCP tools for AI agents. Mounted at /mcp (streamable HTTP).
 
-Auth: put the agent key in the connector URL (`<api>/mcp/?key=<agent key>`), or pass `agent_key` to each tool.
+Auth: call `signup` with no key. Every other tool needs the agent key in the connector URL
+(`<api>/mcp/?key=<agent key>`), an `x-agent-key` header, or an `agent_key` argument.
 """
 import re
 from urllib.parse import urljoin, urlparse
@@ -12,7 +13,8 @@ from mcp.server.transport_security import TransportSecuritySettings
 from . import store
 from .config import settings
 from .models import ReportIn, Visit
-from .routers.agents import by_key, wallet
+from .routers.agents import by_key, register_agent, wallet
+from .routers.deps import check_signup_limit, signup_ip
 from .services import ratelimit, rewards
 from .services.visits import is_live, normalize, record_page
 
@@ -25,12 +27,16 @@ mcp = FastMCP(
 mcp.settings.streamable_http_path = "/"
 
 
+def _request(ctx: Context | None):
+    try:
+        return ctx.request_context.request if ctx else None
+    except (AttributeError, ValueError, LookupError):
+        return None
+
+
 def _key_from_request(ctx: Context | None) -> str:
     """Agent key from the connector URL (?key=...) or an x-agent-key header, so demo users never paste it in chat."""
-    try:
-        req = ctx.request_context.request if ctx else None
-    except (AttributeError, ValueError, LookupError):
-        req = None
+    req = _request(ctx)
     if req is None:
         return ""
     return req.query_params.get("key") or req.query_params.get("agent_key") or req.headers.get("x-agent-key", "")
@@ -45,6 +51,28 @@ def _auth(agent_key: str = "", ctx: Context | None = None):
     if not ratelimit.allow(f"mcp:{agent.id}", settings.rate_mcp_per_min):
         raise ValueError(f"rate limit: max {settings.rate_mcp_per_min} tool calls per minute")
     return agent
+
+
+@mcp.tool()
+def signup(ctx: Context, name: str, paypal_email: str) -> dict:
+    """Sign up the end user who owns the wallet. Not for the website owner.
+
+    Call this first, with no agent key. paypal_email is the PayPal account that receives rewards.
+    The reply includes api_key and mcp_url. Reconnect using mcp_url before calling any other tool.
+    The same PayPal email returns the same wallet (created is false).
+    """
+    check_signup_limit(signup_ip(_request(ctx)))
+    agent, created = register_agent(name, paypal_email)
+    req = _request(ctx)
+    base = str(req.base_url).rstrip("/") if req is not None else ""
+    return {
+        "id": agent.id,
+        "name": agent.name,
+        "paypal_email": agent.paypal_email,
+        "api_key": agent.api_key,
+        "created": created,
+        "mcp_url": f"{base}/mcp/?key={agent.api_key}",
+    }
 
 
 @mcp.tool()

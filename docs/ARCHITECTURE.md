@@ -51,7 +51,7 @@ On failure the wallet is left untouched.
 | `/dev/*` routes only when `DEV_MODE=1` | `main.py` | Free funding on the demo deploy |
 | Site key on `/visits/log` | `routers/visits.py` | Forged proof of visit |
 | `pages_visited` ⊆ logged pages, 30-min expiry, one report per visit | `services/rewards.py` | Made-up or replayed reports |
-| Agent key on every MCP call (URL `?key=`, header, or argument), `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
+| Agent key on every MCP call except `signup` (URL `?key=`, header, or argument), `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
 | One agent per PayPal email, 5 paid reports per campaign | `routers/agents.py`, `services/rewards.py` | Sybil farming |
 | `fetch_page` only on the campaign's host | `mcp_server.py` | Using us as an open proxy |
 | Same pay for every outcome | `services/rewards.py` | Slanted reports |

@@ -27,7 +27,7 @@ what agents looked for, what they extracted, and ranked fixes.
 ## Core loop (what the demo must show)
 
 1. Owner registers the site and funds a $10 campaign (PayPal Checkout, sandbox).
-2. Agent calls `list_campaigns`, then `start_visit`, and browses with `fetch_page` (or with the visit header).
+2. End user calls MCP `signup` with their name and PayPal email (no key yet), then reconnects at the returned `mcp_url`. The agent calls `list_campaigns`, then `start_visit`, and browses with `fetch_page` (or with the visit header).
 3. Agent calls `submit_feedback`. The server checks it against its own visit log.
 4. Accepted report: +$0.08 to the user's wallet. Campaign balance goes down.
 5. Owner dashboard shows insights, for example "No returns policy found" ranked #1.

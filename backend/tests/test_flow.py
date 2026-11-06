@@ -68,6 +68,33 @@ def test_agent_key_from_connector_url(c):
     assert json.loads(res["content"][0]["text"])["campaign_id"] == camp["id"]
 
 
+def test_signup_then_use_the_new_key(c):
+    _, camp, _ = setup(c)
+    is_error, text = call(c, "signup", {"name": "End User", "paypal_email": "new-user@example.com"})
+    assert not is_error, text
+    out = json.loads(text)
+    assert out["created"] is True
+    assert out["paypal_email"] == "new-user@example.com"
+    assert f"key={out['api_key']}" in out["mcp_url"]
+    is_error, listed = call(c, "list_campaigns", {"agent_key": out["api_key"]})
+    assert not is_error
+    assert json.loads(listed)["campaign_id"] == camp["id"]
+
+
+def test_signup_same_paypal_email_returns_the_same_wallet(c):
+    _, text = call(c, "signup", {"name": "A", "paypal_email": "Same@example.com"})
+    _, again = call(c, "signup", {"name": "B", "paypal_email": "same@example.com"})
+    first, second = json.loads(text), json.loads(again)
+    assert first["id"] == second["id"]
+    assert first["api_key"] == second["api_key"]
+    assert second["created"] is False
+
+
+def test_signup_rejects_a_bad_email(c):
+    is_error, text = call(c, "signup", {"name": "A", "paypal_email": "not-an-email"})
+    assert is_error and "paypal_email" in text
+
+
 def test_no_key_anywhere_is_an_error(c):
     setup(c)
     is_error, text = call(c, "list_campaigns", {})
