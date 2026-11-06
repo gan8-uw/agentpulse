@@ -8,7 +8,7 @@ Last updated: 2026-11-06 by Gautham
 | --- | --- | --- | --- |
 | Backend API | `backend/app/routers/` | Sites, campaigns, visits, agents, wallet, insights | PayPal, LLM service |
 | MCP server | `backend/app/mcp_server.py` (mounted at `/mcp`) | Agent tools | Backend services, demo store (`fetch_page`) |
-| PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture, Payouts | PayPal sandbox REST |
+| PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture (with `PayPal-Request-Id`), Payouts + batch status; errors become `PayPalError` (402 payer-fixable / 502 outage) | PayPal sandbox REST |
 | Rewards service | `backend/app/services/rewards.py` | Report acceptance checks, wallet credits, redemption | Store, PayPal service |
 | LLM service | `backend/app/services/llm.py` | All AI calls; primary provider from `LLM_PROVIDER`, falls back to the other | OpenRouter, NVIDIA NIM |
 | Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence; rule-based fallback | LLM service |
@@ -68,6 +68,7 @@ On failure the wallet is left untouched.
 | backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `LLM_PROVIDER` (`openrouter` or `nim`) | No |
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
 | backend | `DEV_MODE` (`1` enables `/dev/fund`; off on the demo deploy) | No |
+| backend | `MIN_REDEEM_USD` (default 0.25; must stay below 5 × reward) | No |
 | backend | `STATE_FILE` (JSON snapshot path, e.g. `/data/state.json` on a Railway volume) | No |
 | backend | `RATE_MCP_PER_MIN`, `RATE_VISITS_PER_MIN`, `RATE_SIGNUP_PER_MIN` (defaults 60, 300, 20) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |

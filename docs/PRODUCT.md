@@ -38,7 +38,7 @@ what agents looked for, what they extracted, and ranked fixes.
 
 - Default reward: $0.08 per accepted report. Same pay for success, partial or fail (no incentive to slant).
 - Platform fee: 20% at capture. A $10 campaign leaves an $8.00 pool, or 100 reports.
-- Wallet redemption minimum: $0.50 (demo), about $5 in production, to beat per-payout costs.
+- Wallet redemption minimum: $0.25 (demo, `MIN_REDEEM_USD`), about $5 in production, to beat per-payout costs.
 - Cap: 5 paid reports per wallet per campaign.
 
 ## Two modes (pitch framing)

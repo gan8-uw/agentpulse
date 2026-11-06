@@ -27,6 +27,7 @@ scripts/             python -m scripts.<name> from backend/:
   paypal_check.py      M1: can we get a sandbox token?
   paypal_order_demo.py M2: real sandbox approval round trip
   seed.py              site + funded campaign + agent; prints keys (run after every deploy)
+  e2e_agent.py         acts as a real agent over MCP (official client): browse, report, wallet, optional real redeem
 ```
 
 ## Patterns
@@ -45,6 +46,8 @@ scripts/             python -m scripts.<name> from backend/:
 - MCP DNS-rebinding protection is off so Railway domains work; auth is the agent key. Don't turn it back on without allowed hosts.
 - Data resets on restart unless `STATE_FILE` is set (Railway: mount a volume at `/data`, set `STATE_FILE=/data/state.json`). Tests must create their own data; `conftest.py` clears the store and rate limits per test.
 - A new table in `store.py` must also be added to `store.TABLES`, or it won't be saved.
+- PayPal errors raise `paypal.PayPalError`; the app handler turns them into 402/502 with PayPal's `debug_id`. Don't catch them in routers unless you add context.
+- Local MCP clients may go through an HTTP proxy; set `NO_PROXY=localhost,127.0.0.1` if `scripts.e2e_agent` can't connect.
 - `/health` reports config status (PayPal configured, LLM providers, dev mode, persistence). Never add secrets to it.
 - NIM models don't all support `response_format`; `llm.chat(json_mode=True)` handles that, so always use it rather than building requests yourself.
 - `fetch_page` makes real HTTP requests; tests that use it need network access.

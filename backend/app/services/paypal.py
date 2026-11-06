@@ -18,26 +18,54 @@ async def _access_token() -> str:
             auth=(settings.paypal_client_id, settings.paypal_client_secret),
             data={"grant_type": "client_credentials"},
         )
-        r.raise_for_status()
-        d = r.json()
+    _raise(r)
+    d = r.json()
     _token.update(value=d["access_token"], exp=time.time() + d["expires_in"])
     return _token["value"]
 
 
-async def _post(path: str, body: dict | None = None) -> dict:
+class PayPalError(Exception):
+    """A PayPal API error with PayPal's own name, issue and debug_id (quote debug_id to PayPal support)."""
+
+    def __init__(self, status: int, name: str, issue: str, message: str, debug_id: str | None):
+        self.status, self.name, self.issue, self.message, self.debug_id = status, name, issue, message, debug_id
+        super().__init__(f"{name}{f' ({issue})' if issue else ''}: {message}")
+
+    @property
+    def is_business_error(self) -> bool:
+        """True for 4xx problems the user can fix (not approved, declined, bad input); False for auth/outages."""
+        return self.status in (400, 404, 409, 422)
+
+
+def _raise(r: httpx.Response) -> None:
+    if r.is_success:
+        return
+    try:
+        d = r.json()
+    except ValueError:
+        d = {}
+    details = d.get("details") or [{}]
+    raise PayPalError(r.status_code, d.get("name") or d.get("error") or f"HTTP_{r.status_code}",
+                      details[0].get("issue", ""), d.get("message") or d.get("error_description") or r.text[:200],
+                      d.get("debug_id"))
+
+
+async def _post(path: str, body: dict | None = None, request_id: str | None = None) -> dict:
     headers = {"Authorization": f"Bearer {await _access_token()}", "Content-Type": "application/json"}
-    async with httpx.AsyncClient() as c:
+    if request_id:  # PayPal-Request-Id makes retries idempotent
+        headers["PayPal-Request-Id"] = request_id
+    async with httpx.AsyncClient(timeout=30) as c:
         r = await c.post(f"{settings.paypal_base_url}{path}", json=body or {}, headers=headers)
-        r.raise_for_status()
-        return r.json()
+    _raise(r)
+    return r.json()
 
 
 async def _get(path: str) -> dict:
     headers = {"Authorization": f"Bearer {await _access_token()}"}
-    async with httpx.AsyncClient() as c:
+    async with httpx.AsyncClient(timeout=30) as c:
         r = await c.get(f"{settings.paypal_base_url}{path}", headers=headers)
-        r.raise_for_status()
-        return r.json()
+    _raise(r)
+    return r.json()
 
 
 def approve_url(order_id: str) -> str:
@@ -47,7 +75,7 @@ def approve_url(order_id: str) -> str:
 
 
 async def create_order(amount_usd: float, reference: str) -> str:
-    d = await _post("/v2/checkout/orders", {
+    d = await _post("/v2/checkout/orders", request_id=f"order-{reference}-{uuid4().hex[:8]}", body={
         "intent": "CAPTURE",
         "purchase_units": [{
             "reference_id": reference,
@@ -59,7 +87,7 @@ async def create_order(amount_usd: float, reference: str) -> str:
 
 
 async def capture_order(order_id: str) -> dict:
-    return await _post(f"/v2/checkout/orders/{order_id}/capture")
+    return await _post(f"/v2/checkout/orders/{order_id}/capture", request_id=f"capture-{order_id}")
 
 
 async def send_payout(email: str, amount_usd: float, note: str) -> dict:

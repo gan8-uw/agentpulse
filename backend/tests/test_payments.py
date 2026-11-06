@@ -128,3 +128,32 @@ def test_region_is_coarse_only(c):
     assert store.visits[token].region is None
     c.post("/visits/log", json={"visit_token": token, "path": "/", "region": "us-ca"}, headers=h)
     assert store.visits[token].region == "US-CA"
+
+
+def test_paypal_business_error_is_402_with_debug_id(c, draft, monkeypatch):
+    async def create_order(amount, ref):
+        return "ORDER-1"
+
+    async def not_approved(order_id):
+        raise paypal.PayPalError(422, "UNPROCESSABLE_ENTITY", "ORDER_NOT_APPROVED", "not approved", "dbg123")
+
+    monkeypatch.setattr(paypal, "create_order", create_order)
+    monkeypatch.setattr(paypal, "capture_order", not_approved)
+    c.post(f"/campaigns/{draft['id']}/paypal/order")
+    r = c.post(f"/campaigns/{draft['id']}/paypal/capture", json={"order_id": "ORDER-1"})
+    assert r.status_code == 402
+    assert r.json()["paypal"]["issue"] == "ORDER_NOT_APPROVED" and r.json()["paypal"]["debug_id"] == "dbg123"
+    assert store.campaigns[draft["id"]].status == "draft"
+
+
+def test_paypal_outage_is_502(c, draft, monkeypatch):
+    async def down(amount, ref):
+        raise paypal.PayPalError(503, "SERVICE_UNAVAILABLE", "", "down", None)
+
+    monkeypatch.setattr(paypal, "create_order", down)
+    assert c.post(f"/campaigns/{draft['id']}/paypal/order").status_code == 502
+
+
+def test_min_redeem_is_reachable_from_one_campaign():
+    from app.services.rewards import MAX_REPORTS_PER_AGENT_PER_CAMPAIGN
+    assert settings.min_redeem_usd <= MAX_REPORTS_PER_AGENT_PER_CAMPAIGN * 0.08

@@ -84,3 +84,8 @@ Why: The repo has a shared `dev` branch and one branch per person. Direct commit
 Date: 2026-11-06 · By: Gautham · Status: Accepted · Refines D-009
 Decision: Keep the in-memory store, and when `STATE_FILE` is set, load it at startup and save it every 5 seconds and on shutdown (atomic write). On Railway, the file lives on a volume at `/data`.
 Why: Redeploys no longer wipe the demo, without adding Postgres this close to the deadline.
+
+## D-015: Redeem minimum $0.25, configurable
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Changes the $0.50 demo minimum in D-008
+Decision: `MIN_REDEEM_USD` defaults to $0.25. A test enforces that it stays at or below what one campaign can pay one agent (5 × $0.08 = $0.40).
+Why: The sandbox run showed a user who did one campaign could never cash out under a $0.50 minimum.

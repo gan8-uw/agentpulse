@@ -65,6 +65,8 @@ async def refresh_payout(agent_id: str, payout_id: str, x_agent_key: str = Heade
     if p.batch_id:
         try:
             p.status = await paypal.get_payout_batch(p.batch_id)
+        except paypal.PayPalError:
+            raise  # handled by the app-level PayPal error handler
         except Exception as e:
             raise HTTPException(502, f"PayPal status check failed: {e}")
     return p

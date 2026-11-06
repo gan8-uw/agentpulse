@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     rate_mcp_per_min: int = 60      # per agent key
     rate_visits_per_min: int = 300  # per site key (one call per page the agent loads)
     rate_signup_per_min: int = 20   # per client IP, for POST /sites, /agents, /campaigns
+    min_redeem_usd: float = 0.25  # must stay below what one campaign can pay one agent (5 x $0.08 = $0.40)
     dev_mode: bool = False  # enables /dev/* routes; keep OFF on the demo deploy
 
 

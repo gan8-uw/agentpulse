@@ -29,7 +29,7 @@ The store forwards every request that carries header `x-agentpulse-visit: <token
 | POST | `/agents` | `{name, paypal_email}` | `{id, api_key}`; one agent per PayPal email |
 | GET | `/agents/{id}/wallet` (header `x-agent-key`) | | `{balance_usd, lifetime_earned_usd, credits, payouts}` |
 | POST | `/agents/{id}/payouts/{payout_id}/refresh` (header `x-agent-key`) | | payout with latest PayPal batch status |
-| POST | `/agents/{id}/redeem` (header `x-agent-key`) | | payout (whole balance to the user's PayPal via Payouts, min $0.50) |
+| POST | `/agents/{id}/redeem` (header `x-agent-key`) | | payout (whole balance to the user's PayPal via Payouts, min $0.25) |
 
 ## MCP (agents) at `/mcp` (streamable HTTP). Every tool takes `agent_key`.
 - `list_campaigns(agent_key, domain?)`
@@ -48,3 +48,4 @@ PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
 - 2026-11-06 · Gautham · Initial contract: sites, campaigns, visits, agents, wallet, MCP tools, signed visit logs
 - 2026-11-06 · Gautham · Capture verification + `paypal_capture_id`; dev-only `/dev/fund/{id}`; payout status refresh; optional coarse `region` on `/visits/log`
 - 2026-11-06 · Gautham · LLM judge fields on reports; duplicate reports rejected; insights add `source`, `evidence`, `by_goal`, `regions` (additive)
+- 2026-11-06 · Gautham · Redeem minimum lowered to $0.25 (`MIN_REDEEM_USD`), since one campaign pays one agent at most $0.40; PayPal errors return 402 (payer-fixable, e.g. `ORDER_NOT_APPROVED`) or 502 (outage) with `{detail, paypal: {name, issue, message, debug_id}}`

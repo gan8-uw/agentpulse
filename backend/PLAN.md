@@ -8,9 +8,13 @@ passed only when every box in its **Gate** is ticked. At the end of each session
 items into your section of `docs/STATUS.md`. Agents: follow root `AGENTS.md`; the plan is the to-do list, not permission
 to edit other folders.
 
-## Where things stand (Fri Nov 6, 1:00pm)
+## Where things stand (Fri Nov 6, 1:30pm)
 
-Already done and tested (`pytest -q`, 32 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
+Verified against **real PayPal sandbox** (local backend): OAuth token; Orders v2 create (capture correctly refused as `ORDER_NOT_APPROVED` until a buyer approves); Payouts end to end (PENDING → PROCESSING → SUCCESS, wallet zeroed). Verified with a **real MCP client** against the real demo store: list → start_visit → fetch_page → submit → wallet, 4 reports, insights rank "returns policy" #1, then a real sandbox payout of $0.32. Run it yourself: see `scripts/e2e_agent.py`.
+
+Previous:
+
+Already done and tested (`pytest -q`, 35 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
 `submit_feedback`, `get_wallet`), wallet ledger, trust checks, PayPal client code (untested against sandbox),
 OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests, LLM judge, duplicate detection, insights with evidence and per-goal timeline (M5 code), rate limits, state snapshot (`STATE_FILE`), `/health` config status (M6 code).
 
@@ -61,7 +65,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
   Done when: `https://<railway-url>/docs` loads and `<railway-url>/mcp` answers `tools/list`.
 - [ ] Post the API URL in `docs/STATUS.md`.
 
-**Gate M1:** [ ] Railway `/health` ok · [ ] PayPal token ok · [ ] LLM reply ok · [ ] teammates have the URL
+**Gate M1:** [ ] Railway `/health` ok · [x] PayPal token ok · [ ] LLM reply ok · [ ] teammates have the URL
 
 ---
 
@@ -101,7 +105,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 
 ## M4: Full loop end to end (Mon), the most important day
 
-- [ ] **Redeem in sandbox:** agent-user personal account receives the payout; the platform business account has enough sandbox balance.
+- [x] **Redeem in sandbox:** agent-user personal account receives the payout; the platform business account has enough sandbox balance.
 - [x] **Payout status refresh:** `GET /v1/payments/payouts/{batch_id}` in `services/paypal.py`; endpoint
       `POST /agents/{id}/payouts/{payout_id}/refresh` (or refresh on wallet GET). Done when: the status moves PENDING to SUCCESS in the UI.
 - [ ] **Run the whole loop on deployed URLs** with Arpana and Shamika: fund, then agent visit, then report, then wallet, then insights, then redeem.

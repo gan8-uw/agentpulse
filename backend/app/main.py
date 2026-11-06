@@ -3,7 +3,8 @@ import contextlib
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import store
@@ -11,6 +12,7 @@ from .config import settings
 from .mcp_server import mcp
 from .routers import agents, campaigns, dev, sites, visits
 from .services import llm
+from .services.paypal import PayPalError
 
 log = logging.getLogger(__name__)
 SAVE_EVERY_S = 5
@@ -41,6 +43,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="AgentPulse API", lifespan=lifespan)
+@app.exception_handler(PayPalError)
+async def paypal_error(request: Request, e: PayPalError):
+    """402 for problems the payer can fix (e.g. ORDER_NOT_APPROVED), 502 for PayPal auth/outage problems."""
+    log.warning("PayPal error on %s: %s debug_id=%s", request.url.path, e, e.debug_id)
+    return JSONResponse(status_code=402 if e.is_business_error else 502, content={
+        "detail": f"PayPal: {e.issue or e.name}", "paypal": {"name": e.name, "issue": e.issue,
+                                                             "message": e.message, "debug_id": e.debug_id}})
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
