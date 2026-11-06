@@ -1,0 +1,70 @@
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from .. import store
+from ..models import Campaign, Report
+from ..services import insights, paypal
+from ..services.rewards import PLATFORM_FEE
+
+router = APIRouter(prefix="/campaigns", tags=["campaigns"])
+
+
+class CampaignIn(BaseModel):
+    site_id: str
+    budget_usd: float = 10.0
+    reward_usd: float = 0.08
+    tasks: list[str] = []
+
+
+class CaptureIn(BaseModel):
+    order_id: str
+
+
+def _get(cid: str) -> Campaign:
+    if cid not in store.campaigns:
+        raise HTTPException(404, "campaign not found")
+    return store.campaigns[cid]
+
+
+@router.post("", response_model=Campaign)
+def create_campaign(body: CampaignIn):
+    if body.site_id not in store.sites:
+        raise HTTPException(404, "site not found")
+    c = Campaign(**body.model_dump())
+    store.campaigns[c.id] = c
+    return c
+
+
+@router.get("", response_model=list[Campaign])
+def list_campaigns(site_id: str | None = None):
+    return [c for c in store.campaigns.values() if not site_id or c.site_id == site_id]
+
+
+@router.post("/{cid}/paypal/order")
+async def create_order(cid: str):
+    c = _get(cid)
+    c.paypal_order_id = await paypal.create_order(c.budget_usd, c.id)
+    return {"order_id": c.paypal_order_id}
+
+
+@router.post("/{cid}/paypal/capture", response_model=Campaign)
+async def capture(cid: str, body: CaptureIn):
+    c = _get(cid)
+    res = await paypal.capture_order(body.order_id)
+    if res.get("status") != "COMPLETED":
+        raise HTTPException(402, f"capture status {res.get('status')}")
+    # Reward pool = budget minus platform fee (e.g. $10 -> $8.00 = 100 reports at $0.08)
+    c.status, c.balance_usd = "active", round(c.budget_usd * (1 - PLATFORM_FEE), 2)
+    return c
+
+
+@router.get("/{cid}/reports", response_model=list[Report])
+def reports(cid: str):
+    _get(cid)
+    return [r for r in store.reports.values() if r.campaign_id == cid]
+
+
+@router.get("/{cid}/insights")
+async def campaign_insights(cid: str):
+    _get(cid)
+    return await insights.summarize(cid)

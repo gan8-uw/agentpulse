@@ -1,0 +1,63 @@
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel
+
+from .. import store
+from ..models import Agent, Payout
+from ..services import rewards
+
+router = APIRouter(prefix="/agents", tags=["agents"])
+
+
+class AgentIn(BaseModel):
+    name: str
+    paypal_email: str
+
+
+def _get(agent_id: str) -> Agent:
+    if agent_id not in store.agents:
+        raise HTTPException(404)
+    return store.agents[agent_id]
+
+
+def by_key(api_key: str) -> Agent:
+    a = next((a for a in store.agents.values() if a.api_key == api_key), None)
+    if not a:
+        raise HTTPException(401, "bad agent key")
+    return a
+
+
+@router.post("", response_model=Agent)
+def register(body: AgentIn):
+    """One wallet per PayPal account; registering again returns the same agent (anti-sybil)."""
+    email = body.paypal_email.strip().lower()
+    existing = next((a for a in store.agents.values() if a.paypal_email == email), None)
+    if existing:
+        return existing
+    a = Agent(name=body.name, paypal_email=email)
+    store.agents[a.id] = a
+    return a
+
+
+@router.get("/{agent_id}/wallet")
+def wallet(agent_id: str, x_agent_key: str = Header(default="")):
+    a = _get(agent_id)
+    if x_agent_key != a.api_key:
+        raise HTTPException(401, "bad agent key")
+    credits = [c for c in store.credits.values() if c.agent_id == agent_id]
+    payouts = [p for p in store.payouts.values() if p.agent_id == agent_id]
+    return {
+        "balance_usd": a.wallet_usd,
+        "lifetime_earned_usd": round(sum(c.amount_usd for c in credits), 2),
+        "credits": credits,
+        "payouts": payouts,
+    }
+
+
+@router.post("/{agent_id}/redeem", response_model=Payout)
+async def redeem(agent_id: str, x_agent_key: str = Header(default="")):
+    if x_agent_key != _get(agent_id).api_key:
+        raise HTTPException(401, "bad agent key")
+    try:
+        return await rewards.redeem(agent_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))

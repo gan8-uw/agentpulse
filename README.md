@@ -1,0 +1,55 @@
+# AgentPulse
+
+Websites pay AI agents (via PayPal) for structured feedback on how agents find and read them.
+PayPal AI Hackathon. Submission deadline: **Thu Nov 12, 2026, 12:00pm PT**.
+
+## Who owns what
+
+Work inside your own folder. Cross-folder changes go through a PR the owner reviews.
+
+| Folder | What | Stack | Deploys to | Owner |
+| --- | --- | --- | --- | --- |
+| `backend/` | API, MCP server, PayPal (Orders + Payouts), insights LLM | Python, FastAPI | Railway | Gautham |
+| `apps/demo-store/` | Demo partner website agents visit | Next.js | Vercel | Shamika |
+| `apps/dashboard/` | AgentPulse web platform: owner signup, fund campaign, insights, agent earnings | Next.js | Vercel | Arpana |
+| `shared/contracts/` | API + report schema everyone codes against | JSON Schema, Markdown | n/a | Everyone (agree before changing) |
+
+## How the pieces talk
+
+```
+AI agent --MCP--> backend /mcp ---- PayPal sandbox (Checkout in, Payouts out)
+   |                  ^   ^
+   | browses          |   | REST (NEXT_PUBLIC_API_URL)
+   v                  |   |
+apps/demo-store --visit log--+   apps/dashboard
+```
+
+The only integration points are the HTTP endpoints in `shared/contracts/api.md`.
+Frontends never call PayPal secrets; all server-side PayPal calls live in `backend/`.
+
+## Run locally
+
+```bash
+# backend (http://localhost:8000, docs at /docs, MCP at /mcp)
+cd backend && python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && cp .env.example .env
+uvicorn app.main:app --reload --port 8000
+
+# frontends (run from repo root once: npm install)
+npm run dev:store       # http://localhost:3001
+npm run dev:dashboard   # http://localhost:3000
+```
+
+## Deploy
+
+- **Railway**: new service from this repo, Root Directory `backend`. Start command comes from `backend/railway.json`. Set the vars in `backend/.env.example`.
+- **Vercel**: two projects from this repo, Root Directory `apps/dashboard` and `apps/demo-store`. Set `NEXT_PUBLIC_API_URL` to the Railway URL.
+
+## Git workflow
+
+- Branch per person: `gautham/...`, `shamika/...`, `arpana/...`; PR into `main`.
+- Changing `shared/contracts/`? Post in the team chat first, update both sides in the same PR.
+
+## License
+
+MIT, see `LICENSE`.

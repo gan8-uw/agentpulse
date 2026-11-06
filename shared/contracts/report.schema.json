@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentPulseReport",
+  "type": "object",
+  "required": [
+    "goal",
+    "pages_visited",
+    "data_extracted",
+    "missing_or_unclear",
+    "outcome"
+  ],
+  "properties": {
+    "goal": {
+      "type": "string",
+      "description": "The user query or task the agent was doing"
+    },
+    "pages_visited": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data_extracted": {
+      "type": "object",
+      "description": "Key facts the agent pulled out, e.g. price, shipping"
+    },
+    "missing_or_unclear": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outcome": {
+      "enum": [
+        "success",
+        "partial",
+        "fail"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string",
+      "description": "Coarse region only, e.g. US-CA"
+    }
+  }
+}

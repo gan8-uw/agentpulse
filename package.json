@@ -1,0 +1,12 @@
+{
+  "name": "agentpulse",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:dashboard": "npm run dev -w apps/dashboard",
+    "dev:store": "npm run dev -w apps/demo-store",
+    "build": "npm run build -w apps/dashboard && npm run build -w apps/demo-store"
+  }
+}
