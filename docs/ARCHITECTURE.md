@@ -51,7 +51,7 @@ On failure the wallet is left untouched.
 | `/dev/*` routes only when `DEV_MODE=1` | `main.py` | Free funding on the demo deploy |
 | Site key on `/visits/log` | `routers/visits.py` | Forged proof of visit |
 | `pages_visited` ⊆ logged pages, 30-min expiry, one report per visit | `services/rewards.py` | Made-up or replayed reports |
-| `agent_key` on every MCP tool, `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
+| Agent key on every MCP call (URL `?key=`, header, or argument), `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
 | One agent per PayPal email, 5 paid reports per campaign | `routers/agents.py`, `services/rewards.py` | Sybil farming |
 | `fetch_page` only on the campaign's host | `mcp_server.py` | Using us as an open proxy |
 | Same pay for every outcome | `services/rewards.py` | Slanted reports |
@@ -68,7 +68,7 @@ On failure the wallet is left untouched.
 | backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL` (fast, judge), `NVIDIA_MODEL_SMART` (insights), `LLM_PROVIDER` (`openrouter` or `nim`) | No |
 | backend | `OPENROUTER_MODEL_SMART` (optional; defaults to `OPENROUTER_MODEL`) | No |
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
-| backend | `DEV_MODE` (`1` enables `/dev/fund`; off on the demo deploy) | No |
+| backend | `DEV_MODE` (`1` enables `/dev/fund`; kept on for the demo as a PayPal backup, D-017) | No |
 | backend | `MIN_REDEEM_USD` (default 0.25; must stay below 5 × reward) | No |
 | backend | `STATE_FILE` (JSON snapshot path, e.g. `/data/state.json` on a Railway volume) | No |
 | backend | `RATE_MCP_PER_MIN`, `RATE_VISITS_PER_MIN`, `RATE_SIGNUP_PER_MIN` (defaults 60, 300, 20) | No |

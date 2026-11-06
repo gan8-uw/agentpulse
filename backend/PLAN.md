@@ -8,7 +8,10 @@ passed only when every box in its **Gate** is ticked. At the end of each session
 items into your section of `docs/STATUS.md`. Agents: follow root `AGENTS.md`; the plan is the to-do list, not permission
 to edit other folders.
 
-## Where things stand (Fri Nov 6, 2:00pm)
+## Where things stand (Fri Nov 6, 2:15pm)
+
+Focus: sandbox demo only (D-017). Claude connects with just a URL (`?key=` in the MCP URL), verified live with the official MCP client.
+
 
 LLM live on NVIDIA NIM (D-016): judge passed honest reports (0.6-0.8) and rejected a junk one (0.3, invented CEO email) in ~0.8s; AI insights produced 3 specific fixes with evidence; `/insights` always answers in <30ms.
 
@@ -136,18 +139,21 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 
 ---
 
-## M6: Harden, seed, document, record (Wed) → submit Thu
+## M6: Demo-ready in sandbox (Wed) → submit Thu
 
-- [x] **Persistence decision** (log in `DECISIONS.md`): either keep in-memory and **always** run `seed.py` after deploy,
-      or SQLite on a Railway volume. *(Decided D-014: JSON snapshot via `STATE_FILE` on a Railway volume.)*
-- [x] Simple rate limit on MCP tools and `/visits/log` (per key, in-memory counter): 60 calls/min. *(Also signups per IP; see `backend/README.md`.)*
-- [ ] Turn `DEV_MODE` off on the demo deploy; confirm `/dev/fund` returns 404.
-- [ ] Secrets check: `git log -p | grep -iE "nvapi-|sk-or-|client_secret"` returns nothing.
-- [ ] `backend/README.md` and `backend/AGENTS.md` match the code (doc rules, AGENTS.md section 8). Root README run instructions work on a clean clone.
-- [ ] Record backend segments for the video (agent run in Claude, PayPal sandbox payout screen).
-- [ ] **Thu before 11am PT:** final deploy, smoke run of the loop, submit on Devpost (repo URL, video, hosted URL, AI description).
+Scope is the sandbox hackathon demo only (D-017). Production hardening is out.
 
-**Gate M6:** [ ] clean-clone setup works · [ ] demo deploy seeded · [ ] video uploaded · [ ] submitted
+- [x] Agent key in the MCP URL (`?key=`) so the Claude connector needs only a URL
+- [x] `DEV_MODE=1` stays on for the demo: `/dev/fund` is the backup if PayPal approval fails on camera
+- [x] `STATE_FILE` snapshot so a redeploy doesn't wipe the seeded demo
+- [ ] Deploy to Railway (volume at `/data`), run `python -m scripts.seed --api <railway-url> --site-url <store-url>`, give Shamika the site key
+- [ ] Add the printed `claude_connector_url` as a custom connector in Claude; ask "Find the returns policy on Summit Gear"
+- [ ] Approve one real sandbox order end to end (Arpana's button or `scripts.paypal_order_demo`)
+- [ ] Full rehearsal: fund → agent run → insights → Shamika sets `DEMO_FIXED=1` → agent re-run shows success → redeem → payout SUCCESS
+- [ ] Record backend segments (Claude agent run, PayPal sandbox payout screen)
+- [ ] **Thu before 11am PT:** smoke-run the loop on the deploy, submit on Devpost (repo URL, video, hosted URL, AI description)
+
+**Gate M6:** [ ] rehearsal passes twice in a row on the deploy · [ ] video uploaded · [ ] submitted
 
 ---
 

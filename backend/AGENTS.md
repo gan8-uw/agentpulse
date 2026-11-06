@@ -34,8 +34,7 @@ scripts/             python -m scripts.<name> from backend/:
 
 - **New REST endpoint:** add it to the right router, use Pydantic in/out models, then add a row to
   `shared/contracts/api.md` in the same commit. Wallet or owner-sensitive routes need an auth header check.
-- **New MCP tool:** add `@mcp.tool()` in `mcp_server.py`. The first parameter is always `agent_key`, resolved with
-  `by_key()`. The docstring is what the agent reads, so state exactly what it does and its rules. List it in the contract.
+- **New MCP tool:** add `@mcp.tool()` in `mcp_server.py`. First parameter `ctx: Context` (hidden from the agent), required args next, `agent_key: str = ""` last; resolve with `_auth(agent_key, ctx)` (argument, then URL `?key=`, then `x-agent-key`). The docstring is what the agent reads, so state exactly what it does and its rules. List it in the contract.
 - **Money:** only `services/rewards.py` changes `balance_usd` or `wallet_usd` or creates `Credit`/`Payout`. Use `round(x, 2)`.
 - **LLM:** prompts go in `services/prompts.py`; call `await llm.chat(prompt, json_mode=True)` and parse defensively (try/except with a non-LLM fallback). An LLM failure must never block a report or a page.
 - **Errors:** raise `HTTPException` in routers; raise `ValueError` in MCP tools (surfaced to the agent as a tool error).

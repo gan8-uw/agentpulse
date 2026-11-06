@@ -56,3 +56,28 @@ def test_wallet_requires_agent_key(c):
     _, _, agent = setup(c)
     assert c.get(f"/agents/{agent['id']}/wallet").status_code == 401
     assert c.get(f"/agents/{agent['id']}/wallet", headers={"x-agent-key": agent["api_key"]}).status_code == 200
+
+
+def test_agent_key_from_connector_url(c):
+    site, camp, agent = setup(c)
+    H2 = {"Accept": "application/json, text/event-stream"}
+    r = c.post(f"/mcp/?key={agent['api_key']}", json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+               "params": {"name": "list_campaigns", "arguments": {}}}, headers=H2)
+    res = json.loads(r.text.split("data: ")[-1])["result"]
+    assert not res.get("isError"), res
+    assert json.loads(res["content"][0]["text"])["campaign_id"] == camp["id"]
+
+
+def test_no_key_anywhere_is_an_error(c):
+    setup(c)
+    is_error, text = call(c, "list_campaigns", {})
+    assert is_error and "no agent key" in text
+
+
+def test_tool_schema_hides_ctx_and_key_is_optional(c):
+    H2 = {"Accept": "application/json, text/event-stream"}
+    r = c.post("/mcp/", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, headers=H2)
+    tools = {t["name"]: t for t in json.loads(r.text.split("data: ")[-1])["result"]["tools"]}
+    for t in tools.values():
+        assert "ctx" not in t["inputSchema"]["properties"]
+        assert "agent_key" not in t["inputSchema"].get("required", [])

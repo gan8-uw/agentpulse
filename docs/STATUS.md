@@ -32,6 +32,7 @@ Next (M2): sandbox order round trip (`python -m scripts.paypal_order_demo`), cli
 
 Done:
 - 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, LLM client (OpenRouter + NIM), docs, tests
+- 2026-11-06: scope is the sandbox demo (D-017); Claude connector needs only `<api>/mcp/?key=<agent key>`; `/dev/fund` stays on as a PayPal backup
 - 2026-11-06: AI live on NVIDIA NIM (judge ~1s, insights in background). Arpana: `/insights` now has `refreshing`; poll every 5s while it's true
 - 2026-11-06: real sandbox verified: Orders create, Payouts SUCCESS; full agent loop over a real MCP client against the local demo store (`scripts/e2e_agent.py`); PayPal errors now 402/502 with debug_id; redeem minimum $0.25 (D-015; Arpana: show the minimum from the 400 message)
 - 2026-11-06: rate limits (429 / MCP tool error), `STATE_FILE` snapshot persistence, `/health` shows config status

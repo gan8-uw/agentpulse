@@ -22,20 +22,21 @@ def _json(result):
 
 
 async def agent_run(api: str, key: str, goal: str) -> dict:
-    async with streamablehttp_client(f"{api}/mcp/") as (read, write, _):
+    # key in the URL, exactly like a Claude custom connector
+    async with streamablehttp_client(f"{api}/mcp/?key={key}") as (read, write, _):
         async with ClientSession(read, write) as s:
             await s.initialize()
             tools = [t.name for t in (await s.list_tools()).tools]
             print("tools:", tools)
-            camps = _json(await s.call_tool("list_campaigns", {"agent_key": key}))
+            camps = _json(await s.call_tool("list_campaigns", {}))
             camps = camps if isinstance(camps, list) else [camps]
             camp = camps[0]
             print("campaign:", camp["campaign_id"], camp["site_url"], camp["tasks"])
-            v = _json(await s.call_tool("start_visit", {"agent_key": key, "campaign_id": camp["campaign_id"]}))
+            v = _json(await s.call_tool("start_visit", {"campaign_id": camp["campaign_id"]}))
             pages = []
             for url in ["/", "/shipping", "/returns"]:
                 try:
-                    p = _json(await s.call_tool("fetch_page", {"agent_key": key, "visit_token": v["visit_token"], "url": url}))
+                    p = _json(await s.call_tool("fetch_page", {"visit_token": v["visit_token"], "url": url}))
                 except RuntimeError as e:
                     print("fetch failed", url, e)
                     continue
@@ -51,9 +52,9 @@ async def agent_run(api: str, key: str, goal: str) -> dict:
                 "outcome": "success" if found_returns else "fail",
                 "notes": "Looked on home and shipping pages for a returns policy.",
             }
-            out = _json(await s.call_tool("submit_feedback", {"agent_key": key, "visit_token": v["visit_token"], "report": report}))
+            out = _json(await s.call_tool("submit_feedback", {"visit_token": v["visit_token"], "report": report}))
             print("submit:", out)
-            print("wallet:", _json(await s.call_tool("get_wallet", {"agent_key": key})))
+            print("wallet:", _json(await s.call_tool("get_wallet", {})))
             return out
 
 

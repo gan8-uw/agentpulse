@@ -8,7 +8,8 @@ Last updated: 2026-11-06 by Gautham
 2. Run the seed (see `backend/AGENTS.md`), or create the site and agent by hand in the dashboard.
 3. Store deployed with `DEMO_FIXED` unset (returns policy missing).
 4. A PayPal sandbox **business** account (receives campaign funds) and **personal** account (agent wallet owner) ready.
-5. Claude Desktop (or another MCP client) configured with `<API_URL>/mcp` and the agent key.
+5. In Claude, add a custom connector with the `claude_connector_url` that `python -m scripts.seed` prints (`<API_URL>/mcp/?key=<agent key>`). No key pasting in chat.
+6. Backup if the PayPal button misbehaves on camera: the deploy keeps `DEV_MODE=1`, so `POST /dev/fund/{id}` funds a campaign instantly.
 
 ## Shots
 

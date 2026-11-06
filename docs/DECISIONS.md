@@ -94,3 +94,8 @@ Why: The sandbox run showed a user who did one campaign could never cash out und
 Date: 2026-11-06 · By: Gautham · Status: Accepted
 Decision: Default NIM models are `nvidia/nemotron-3.5-bolt-e4b` for the report judge (~1s) and `deepseek-ai/deepseek-v4.1-flash` for owner insights (~10-25s), with reasoning turned off (`chat_template_kwargs.thinking=false`). Insights are cached per campaign and refreshed in the background, so `GET /insights` never waits on the LLM.
 Why: `meta/llama-3.3-70b-instruct` reached end of life on 2026-08-26 (HTTP 410). Reasoning models took 18-40s per call, too slow for per-report judging and page loads.
+
+## D-017: Scope is the sandbox hackathon demo
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Changes D-009's "off on the demo deploy" for DEV_MODE
+Decision: Build only what makes the sandbox demo reliable. The demo deploy keeps `DEV_MODE=1` so `/dev/fund` is a backup if PayPal approval fails on camera. Production concerns (KYC, live PayPal, money-transmitter rules, scaling) stay out of scope. MCP auth uses the agent key in the connector URL so Claude needs only a URL.
+Why: Only hackathon workability in sandbox matters.
