@@ -31,6 +31,7 @@ Next (M2): sandbox order round trip (`python -m scripts.paypal_order_demo`), cli
 
 Done:
 - 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, LLM client (OpenRouter + NIM), docs, tests
+- 2026-11-06: LLM judge (fails open), duplicate detection, insights with evidence + `by_goal` timeline (Arpana: new fields in `/insights`)
 - 2026-11-06: capture verification (P0), `/dev/fund` for Arpana (run backend with `DEV_MODE=1`), seed/PayPal scripts, payout refresh, region
 
 ## Shamika: demo store

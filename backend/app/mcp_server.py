@@ -13,7 +13,7 @@ from . import store
 from .models import ReportIn, Visit
 from .routers.agents import by_key, wallet
 from .services import rewards
-from .services.visits import is_live, record_page
+from .services.visits import is_live, normalize, record_page
 
 # Host check off so Railway/custom domains work; auth is the agent_key on every tool.
 mcp = FastMCP(
@@ -67,12 +67,14 @@ async def fetch_page(agent_key: str, visit_token: str, url: str) -> dict:
         raise ValueError("url must be on the campaign's site")
     async with httpx.AsyncClient(timeout=20, follow_redirects=True) as c:
         r = await c.get(full, headers={"x-agentpulse-visit": visit_token, "user-agent": "AgentPulse-fetch/0.1"})
-    record_page(v, urlparse(str(r.url)).path)
     html = r.text
     title = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
     text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S | re.I)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
+    path = urlparse(str(r.url)).path
+    record_page(v, path)
+    v.page_text[normalize(path)] = text[:8000]
     return {"status": r.status_code, "url": str(r.url), "title": title.group(1).strip() if title else "",
             "text": text[:8000]}
 

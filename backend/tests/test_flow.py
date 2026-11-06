@@ -44,9 +44,10 @@ def test_one_agent_per_paypal_email(c):
 def test_per_campaign_cap(c):
     site, camp, agent = setup(c)
     results = []
-    for _ in range(6):
+    for i in range(6):
         token = visit(c, site, camp, agent)
-        _, out = call(c, "submit_feedback", {"agent_key": agent["api_key"], "visit_token": token, "report": report(["/shipping"])})
+        rep = report(["/shipping"]) | {"goal": f"task {i}"}  # distinct, so the duplicate check doesn't fire
+        _, out = call(c, "submit_feedback", {"agent_key": agent["api_key"], "visit_token": token, "report": rep})
         results.append(json.loads(out)["accepted"])
     assert results == [True] * 5 + [False]
 

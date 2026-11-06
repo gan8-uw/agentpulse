@@ -1,7 +1,11 @@
 """Accept or reject a report, credit the wallet, and redeem wallets via PayPal Payouts."""
+import hashlib
+import json
+
 from .. import store
 from ..models import Credit, Payout, Report, ReportIn
 from . import paypal
+from .judge import judge
 from .visits import is_live, normalize
 
 MIN_REDEEM_USD = 0.50
@@ -25,9 +29,17 @@ def _check(visit, campaign, data: ReportIn) -> str:
                if r.accepted and r.agent_id == visit.agent_id and r.campaign_id == campaign.id)
     if done >= MAX_REPORTS_PER_AGENT_PER_CAMPAIGN:
         return "per-agent cap reached for this campaign"
-    # TODO: LLM judge via services.llm.chat: evidence matches pages, not a duplicate, not empty.
+    fp = fingerprint(data)
+    if any(r.accepted and r.agent_id == visit.agent_id and r.campaign_id == campaign.id and r.fingerprint == fp
+           for r in store.reports.values()):
+        return "duplicate of an earlier report"
     # Pay the same for success/partial/fail so agents aren't nudged toward any outcome.
     return ""
+
+
+def fingerprint(data: ReportIn) -> str:
+    key = [data.goal.strip().lower(), sorted(m.strip().lower() for m in data.missing_or_unclear), data.outcome]
+    return hashlib.sha256(json.dumps(key).encode()).hexdigest()[:16]
 
 
 async def submit(visit_token: str, data: ReportIn) -> tuple[Report, Credit | None]:
@@ -37,7 +49,12 @@ async def submit(visit_token: str, data: ReportIn) -> tuple[Report, Credit | Non
     campaign = store.campaigns[visit.campaign_id]
     report = Report(**data.model_dump(), visit_token=visit_token,
                     campaign_id=campaign.id, agent_id=visit.agent_id)
+    report.fingerprint = fingerprint(data)
     report.reason = _check(visit, campaign, data)
+    if not report.reason:  # rule checks passed: ask the LLM judge (fails open)
+        report.judge_status, report.judge_score, why = await judge(data, visit)
+        if report.judge_status == "rejected":
+            report.reason = f"judge: {why}"
     report.accepted = not report.reason
     store.reports[report.id] = report
     if not report.accepted:

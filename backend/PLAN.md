@@ -10,9 +10,9 @@ to edit other folders.
 
 ## Where things stand (Fri Nov 6, 1:00pm)
 
-Already done and tested (`pytest -q`, 20 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
+Already done and tested (`pytest -q`, 27 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
 `submit_feedback`, `get_wallet`), wallet ledger, trust checks, PayPal client code (untested against sandbox),
-OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests.
+OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests, LLM judge, duplicate detection, insights with evidence and per-goal timeline (M5 code).
 
 Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Railway deploy, real agent runs.
 
@@ -115,14 +115,14 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 
 ## M5: AI layer (Tue)
 
-- [ ] **LLM report judge** in `services/rewards.py`: make `_check` async; after the rule checks, call
+- [x] **LLM report judge** in `services/rewards.py`: make `_check` async; after the rule checks, call
       `llm.chat(json_mode=True)` with the report plus the text of the logged pages; it returns `{score: 0..1, reason}`.
       Reject below 0.5. **Fail open** (accept, flag `judge: "skipped"`) if no LLM is available, so the demo never blocks.
   Done when: tests with a stubbed LLM cover accept, reject and skipped.
-- [ ] **Duplicate detection:** hash of the normalised (goal, missing items, outcome) per agent per campaign; reject exact repeats.
-- [ ] **Better insights:** group reports by task; for each task show outcome counts **over time**, so the demo's fail-to-success flip shows;
+- [x] **Duplicate detection:** hash of the normalised (goal, missing items, outcome) per agent per campaign; reject exact repeats.
+- [x] **Better insights:** group reports by task; for each task show outcome counts **over time**, so the demo's fail-to-success flip shows;
       the LLM ranks fixes with evidence (which reports, which pages).
-- [ ] Prompt text lives in one place (`services/prompts.py`) so it's easy to tune.
+- [x] Prompt text lives in one place (`services/prompts.py`) so it's easy to tune.
 - [ ] Write the "AI tools used" paragraph for Devpost (OpenRouter/NIM models, what each prompt does, MCP).
 
 **Gate M5:** [ ] a junk report gets rejected by the judge live · [ ] insights rank "returns policy" #1 with evidence · [ ] after the fix, the task shows the flip

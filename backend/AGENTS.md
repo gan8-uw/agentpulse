@@ -17,7 +17,9 @@ app/
     paypal.py        The ONLY place that calls PayPal
     llm.py           The ONLY place that calls an LLM (OpenRouter or NVIDIA NIM, with fallback)
     rewards.py       Report checks, wallet credits, redemption (the ONLY place money moves)
-    insights.py      Stats + LLM summary
+    insights.py      Stats + LLM summary (rule-based fallback)
+    judge.py         LLM report judge; fails open (status "skipped")
+    prompts.py       Every LLM prompt; edit prompts here only
     visits.py        Path normalising, expiry, page recording
 tests/               pytest; conftest.py holds the shared client + helpers; PayPal and LLM are mocked
 scripts/             python -m scripts.<name> from backend/:
@@ -33,7 +35,7 @@ scripts/             python -m scripts.<name> from backend/:
 - **New MCP tool:** add `@mcp.tool()` in `mcp_server.py`. The first parameter is always `agent_key`, resolved with
   `by_key()`. The docstring is what the agent reads, so state exactly what it does and its rules. List it in the contract.
 - **Money:** only `services/rewards.py` changes `balance_usd` or `wallet_usd` or creates `Credit`/`Payout`. Use `round(x, 2)`.
-- **LLM:** `await llm.chat(prompt, json_mode=True)` and parse defensively (wrap in try/except; fall back to non-LLM output).
+- **LLM:** prompts go in `services/prompts.py`; call `await llm.chat(prompt, json_mode=True)` and parse defensively (try/except with a non-LLM fallback). An LLM failure must never block a report or a page.
 - **Errors:** raise `HTTPException` in routers; raise `ValueError` in MCP tools (surfaced to the agent as a tool error).
 
 ## Gotchas

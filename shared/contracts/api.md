@@ -13,8 +13,8 @@ Owner of implementation: Gautham. Consumers: Arpana (dashboard), Shamika (demo s
 | POST | `/campaigns/{id}/paypal/capture` | `{order_id}` | campaign (status `active`, balance = budget × 0.8, `paypal_capture_id`). 409 if the order isn't this campaign's, the amount/reference doesn't match, or it's already funded |
 | POST | `/dev/fund/{id}` | | **Dev only** (`DEV_MODE=1`, 404 otherwise): activates a draft campaign without PayPal |
 | GET | `/campaigns?site_id=` | | `[campaign]` |
-| GET | `/campaigns/{id}/insights` | | `{summary, fixes: [{title, detail, count}], stats}` |
-| GET | `/campaigns/{id}/reports` | | `[report]` |
+| GET | `/campaigns/{id}/insights` | | `{summary, source: "llm"|"rules", fixes: [{title, detail, count, evidence: [report_id]}], stats: {reports, success_rate, outcomes, top_queries, most_missing, by_goal: {goal: [{at, outcome, report_id}]}, regions}}` |
+| GET | `/campaigns/{id}/reports` | | `[report]` incl. `accepted, reason, judge_status (passed/rejected/skipped/not_run), judge_score` |
 
 ## Visits (demo store middleware)
 | Method | Path | Body | Returns |
@@ -47,3 +47,4 @@ PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
 
 - 2026-11-06 · Gautham · Initial contract: sites, campaigns, visits, agents, wallet, MCP tools, signed visit logs
 - 2026-11-06 · Gautham · Capture verification + `paypal_capture_id`; dev-only `/dev/fund/{id}`; payout status refresh; optional coarse `region` on `/visits/log`
+- 2026-11-06 · Gautham · LLM judge fields on reports; duplicate reports rejected; insights add `source`, `evidence`, `by_goal`, `regions` (additive)

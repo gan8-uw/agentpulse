@@ -11,7 +11,9 @@ Last updated: 2026-11-06 by Gautham
 | PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture, Payouts | PayPal sandbox REST |
 | Rewards service | `backend/app/services/rewards.py` | Report acceptance checks, wallet credits, redemption | Store, PayPal service |
 | LLM service | `backend/app/services/llm.py` | All AI calls; primary provider from `LLM_PROVIDER`, falls back to the other | OpenRouter, NVIDIA NIM |
-| Insights service | `backend/app/services/insights.py` | Stats + LLM summary and ranked fixes | LLM service |
+| Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence; rule-based fallback | LLM service |
+| Judge service | `backend/app/services/judge.py` | LLM scores each report 0 to 1 against logged page text; below 0.5 rejected; fails open | LLM service |
+| Prompts | `backend/app/services/prompts.py` | Every LLM prompt | n/a |
 | Demo store | `apps/demo-store/` | Partner site; `middleware.ts` signs and forwards visit logs | Backend `/visits/log` |
 | Dashboard | `apps/dashboard/` | Owner and agent UI, PayPal JS button | Backend REST |
 
@@ -52,6 +54,8 @@ On failure the wallet is left untouched.
 | One agent per PayPal email, 5 paid reports per campaign | `routers/agents.py`, `services/rewards.py` | Sybil farming |
 | `fetch_page` only on the campaign's host | `mcp_server.py` | Using us as an open proxy |
 | Same pay for every outcome | `services/rewards.py` | Slanted reports |
+| Duplicate fingerprint per agent per campaign | `services/rewards.py` | Re-submitting the same report |
+| LLM judge (fails open) | `services/judge.py` | Junk, made-up or personal-data reports |
 | MCP host check disabled | `mcp_server.py` | Needed for Railway domains; auth is the agent key instead |
 
 ## Environment variables

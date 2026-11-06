@@ -48,6 +48,7 @@ class Visit(BaseModel):
     started_at: datetime = Field(default_factory=_now)
     expires_at: datetime = Field(default_factory=lambda: _now() + timedelta(minutes=30))
     pages: list[str] = []
+    page_text: dict[str, str] = {}  # path -> readable text, filled by fetch_page (used by the judge)
     region: str | None = None
     reported: bool = False
 
@@ -70,6 +71,9 @@ class Report(ReportIn):
     agent_id: str
     accepted: bool = False
     reason: str = ""
+    judge_status: Literal["passed", "rejected", "skipped", "not_run"] = "not_run"
+    judge_score: float | None = None
+    fingerprint: str = ""
     created_at: datetime = Field(default_factory=_now)
 
 
