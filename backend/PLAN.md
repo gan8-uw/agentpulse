@@ -10,9 +10,9 @@ to edit other folders.
 
 ## Where things stand (Fri Nov 6, 1:00pm)
 
-Already done and tested (`pytest -q`, 27 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
+Already done and tested (`pytest -q`, 32 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
 `submit_feedback`, `get_wallet`), wallet ledger, trust checks, PayPal client code (untested against sandbox),
-OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests, LLM judge, duplicate detection, insights with evidence and per-goal timeline (M5 code).
+OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests, LLM judge, duplicate detection, insights with evidence and per-goal timeline (M5 code), rate limits, state snapshot (`STATE_FILE`), `/health` config status (M6 code).
 
 Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Railway deploy, real agent runs.
 
@@ -32,7 +32,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 | To | What | By |
 | --- | --- | --- |
 | Shamika + Arpana | Deployed API URL in `docs/STATUS.md` | Fri night |
-| Arpana | `POST /dev/fund` so she can build pages without PayPal | Fri night |
+| Arpana | `POST /dev/fund` so she can build pages without PayPal (done; needs the deploy with `DEV_MODE=1`) | Fri night |
 | Arpana | PayPal order + capture endpoints working in sandbox, plus the sandbox client ID | Sat 2pm |
 | Shamika | Site registered against the deployed API, plus its `AGENTPULSE_SITE_KEY` (send privately) | As soon as her store has a Vercel URL |
 | Both | Contract freeze: no breaking API changes after this | Mon night |
@@ -131,9 +131,9 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 
 ## M6: Harden, seed, document, record (Wed) → submit Thu
 
-- [ ] **Persistence decision** (log in `DECISIONS.md`): either keep in-memory and **always** run `seed.py` after deploy,
-      or SQLite on a Railway volume. Default: keep in-memory unless M1 to M5 finished early.
-- [ ] Simple rate limit on MCP tools and `/visits/log` (per key, in-memory counter): 60 calls/min.
+- [x] **Persistence decision** (log in `DECISIONS.md`): either keep in-memory and **always** run `seed.py` after deploy,
+      or SQLite on a Railway volume. *(Decided D-014: JSON snapshot via `STATE_FILE` on a Railway volume.)*
+- [x] Simple rate limit on MCP tools and `/visits/log` (per key, in-memory counter): 60 calls/min. *(Also signups per IP; see `backend/README.md`.)*
 - [ ] Turn `DEV_MODE` off on the demo deploy; confirm `/dev/fund` returns 404.
 - [ ] Secrets check: `git log -p | grep -iE "nvapi-|sk-or-|client_secret"` returns nothing.
 - [ ] `backend/README.md` and `backend/AGENTS.md` match the code (doc rules, AGENTS.md section 8). Root README run instructions work on a clean clone.
@@ -146,10 +146,6 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 
 ## Cut list (drop in this order if behind)
 
-1. Persistence (stay in-memory and seed)
-2. Rate limiting
-3. Duplicate detection
-4. Payout status refresh (show PENDING with the batch ID)
-5. Region on visits
+All cut-list items are already built. If time is short, skip the Railway volume and re-run `scripts/seed.py` after each deploy.
 
 Never cut: capture verification (M2), the full loop (M4), the LLM judge or insights (M5, the AI criterion).

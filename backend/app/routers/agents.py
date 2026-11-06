@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 from .. import store
+from .deps import signup_limit
 from ..models import Agent, Payout
 from ..services import paypal, rewards
 
@@ -26,7 +27,7 @@ def by_key(api_key: str) -> Agent:
     return a
 
 
-@router.post("", response_model=Agent)
+@router.post("", response_model=Agent, dependencies=[Depends(signup_limit)])
 def register(body: AgentIn):
     """One wallet per PayPal account; registering again returns the same agent (anti-sybil)."""
     email = body.paypal_email.strip().lower()

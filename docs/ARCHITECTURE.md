@@ -12,6 +12,7 @@ Last updated: 2026-11-06 by Gautham
 | Rewards service | `backend/app/services/rewards.py` | Report acceptance checks, wallet credits, redemption | Store, PayPal service |
 | LLM service | `backend/app/services/llm.py` | All AI calls; primary provider from `LLM_PROVIDER`, falls back to the other | OpenRouter, NVIDIA NIM |
 | Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence; rule-based fallback | LLM service |
+| Rate limiter | `backend/app/services/ratelimit.py` | Per-minute limits: MCP per agent, visit logs per site, signups per IP | n/a |
 | Judge service | `backend/app/services/judge.py` | LLM scores each report 0 to 1 against logged page text; below 0.5 rejected; fails open | LLM service |
 | Prompts | `backend/app/services/prompts.py` | Every LLM prompt | n/a |
 | Demo store | `apps/demo-store/` | Partner site; `middleware.ts` signs and forwards visit logs | Backend `/visits/log` |
@@ -67,12 +68,14 @@ On failure the wallet is left untouched.
 | backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `LLM_PROVIDER` (`openrouter` or `nim`) | No |
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
 | backend | `DEV_MODE` (`1` enables `/dev/fund`; off on the demo deploy) | No |
+| backend | `STATE_FILE` (JSON snapshot path, e.g. `/data/state.json` on a Railway volume) | No |
+| backend | `RATE_MCP_PER_MIN`, `RATE_VISITS_PER_MIN`, `RATE_SIGNUP_PER_MIN` (defaults 60, 300, 20) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |
 | demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |
 | dashboard | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PAYPAL_CLIENT_ID` (sandbox) | Yes |
 
 ## Deployment
 
-- Railway: one service, Root Directory `backend`, start command in `backend/railway.json`, health check `/health`.
+- Railway: one service, Root Directory `backend`, start command in `backend/railway.json`, health check `/health`, Python from `backend/.python-version`. Add a volume at `/data` and set `STATE_FILE=/data/state.json` so redeploys keep data.
 - Vercel: two projects, Root Directory `apps/dashboard` and `apps/demo-store`.
 - After deploying: put both Vercel URLs in the backend's `CORS_ORIGINS`; register the store with its Vercel URL so `fetch_page` can reach it.

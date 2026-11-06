@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import store
+from app.services import ratelimit
 from app.main import app
 
 H = {"Accept": "application/json, text/event-stream"}
@@ -19,8 +20,8 @@ def _client():
 
 @pytest.fixture()
 def c(_client):
-    for d in (store.sites, store.campaigns, store.agents, store.visits, store.reports, store.credits, store.payouts):
-        d.clear()
+    store.clear()
+    ratelimit.reset()
     return _client
 
 

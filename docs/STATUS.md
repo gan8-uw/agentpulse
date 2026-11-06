@@ -25,12 +25,13 @@ Now (M1):
 - [ ] Push repo to GitHub, add Shamika and Arpana
 - [ ] PayPal sandbox app + 3 sandbox accounts; `python -m scripts.paypal_check` green
 - [ ] OpenRouter and/or NVIDIA NIM keys; `LLM_PROVIDER` set
-- [ ] Deploy to Railway; post the API URL here
+- [ ] Deploy to Railway (volume at `/data`, `STATE_FILE=/data/state.json`, `DEV_MODE=1` for now); check `/health`; post the API URL here
 
 Next (M2): sandbox order round trip (`python -m scripts.paypal_order_demo`), client ID to Arpana, CORS for Vercel URLs
 
 Done:
 - 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, LLM client (OpenRouter + NIM), docs, tests
+- 2026-11-06: rate limits (429 / MCP tool error), `STATE_FILE` snapshot persistence, `/health` shows config status
 - 2026-11-06: LLM judge (fails open), duplicate detection, insights with evidence + `by_goal` timeline (Arpana: new fields in `/insights`)
 - 2026-11-06: capture verification (P0), `/dev/fund` for Arpana (run backend with `DEV_MODE=1`), seed/PayPal scripts, payout refresh, region
 

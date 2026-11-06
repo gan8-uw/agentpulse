@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     nvidia_model: str = "meta/llama-3.3-70b-instruct"
     llm_provider: str = "openrouter"  # primary: "openrouter" or "nim"; the other is the fallback if its key is set
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
+    state_file: str = ""  # e.g. /data/state.json on a Railway volume; empty = memory only
+    rate_mcp_per_min: int = 60      # per agent key
+    rate_visits_per_min: int = 300  # per site key (one call per page the agent loads)
+    rate_signup_per_min: int = 20   # per client IP, for POST /sites, /agents, /campaigns
     dev_mode: bool = False  # enables /dev/* routes; keep OFF on the demo deploy
 
 

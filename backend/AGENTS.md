@@ -10,7 +10,7 @@ app/
   main.py            FastAPI app, CORS, router includes, mounts MCP at /mcp
   config.py          Settings from env (.env locally, Railway vars in prod)
   models.py          Pydantic models (Site, Campaign, Agent, Visit, Report, Credit, Payout)
-  store.py           In-memory dicts: the "database"
+  store.py           In-memory dicts: the "database"; optional JSON snapshot to STATE_FILE (autosave every 5s)
   mcp_server.py      MCP tools: list_campaigns, start_visit, fetch_page, submit_feedback, get_wallet
   routers/           REST: sites, campaigns, visits, agents
   services/
@@ -20,6 +20,7 @@ app/
     insights.py      Stats + LLM summary (rule-based fallback)
     judge.py         LLM report judge; fails open (status "skipped")
     prompts.py       Every LLM prompt; edit prompts here only
+    ratelimit.py     In-memory sliding-window limits (MCP per agent, visit logs per site, signups per IP)
     visits.py        Path normalising, expiry, page recording
 tests/               pytest; conftest.py holds the shared client + helpers; PayPal and LLM are mocked
 scripts/             python -m scripts.<name> from backend/:
@@ -42,7 +43,9 @@ scripts/             python -m scripts.<name> from backend/:
 
 - `mcp<2` is pinned on purpose (`docs/DECISIONS.md` D-007). Don't upgrade.
 - MCP DNS-rebinding protection is off so Railway domains work; auth is the agent key. Don't turn it back on without allowed hosts.
-- Data resets on every restart (in-memory). Tests must create their own data.
+- Data resets on restart unless `STATE_FILE` is set (Railway: mount a volume at `/data`, set `STATE_FILE=/data/state.json`). Tests must create their own data; `conftest.py` clears the store and rate limits per test.
+- A new table in `store.py` must also be added to `store.TABLES`, or it won't be saved.
+- `/health` reports config status (PayPal configured, LLM providers, dev mode, persistence). Never add secrets to it.
 - NIM models don't all support `response_format`; `llm.chat(json_mode=True)` handles that, so always use it rather than building requests yourself.
 - `fetch_page` makes real HTTP requests; tests that use it need network access.
 - Tests share one `TestClient` from `tests/conftest.py` (the MCP session manager starts once per process) and clear `store` per test. Never create a second `TestClient(app)` in a test file.

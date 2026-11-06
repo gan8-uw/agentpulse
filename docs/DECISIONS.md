@@ -79,3 +79,8 @@ Why: The GitHub repo is `gan8-uw/agentpulse`. Other configured identities were a
 Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes D-012 for `shamika` and `arpana`
 Decision: Gautham commits only on `gautham` as `gan8-uw`. Shamika commits only on `shamika` (`shamika-tissera`). Arpana commits only on `arpana`, with her own Git identity. `dev` accepts pull requests from those three branches only. `main` accepts pull requests from `dev` only. No force-push of `main` or `dev`.
 Why: The repo has a shared `dev` branch and one branch per person. Direct commits to `main` bypassed the other owners.
+
+## D-014: JSON snapshot persistence instead of a database
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Refines D-009
+Decision: Keep the in-memory store, and when `STATE_FILE` is set, load it at startup and save it every 5 seconds and on shutdown (atomic write). On Railway, the file lives on a volume at `/data`.
+Why: Redeploys no longer wipe the demo, without adding Postgres this close to the deadline.
