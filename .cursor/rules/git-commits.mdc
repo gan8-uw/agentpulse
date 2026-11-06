@@ -5,9 +5,11 @@ alwaysApply: true
 
 # Git commits
 
-- You may create Git commits automatically when a task is done. Do not wait to be asked.
-- This repo's commits belong to the GitHub account `gan8-uw` (`gan8@uw.edu`). Use that repo-local identity. Do not change global `git config`, and do not pass `--author`.
-- `gh` operations for this repo use the `gan8-uw` account.
+- Direct commits are allowed only on `gautham` (Gautham, `gan8-uw`), `shamika` (Shamika, `shamika-tissera`), and `arpana` (Arpana). Do not commit or push on another person's branch.
+- `dev` changes only by a pull request from `gautham`, `shamika`, or `arpana`. `main` changes only by a pull request from `dev`. Do not force-push `main` or `dev`.
+- You may create Git commits automatically when a task is done, only on your own branch. Do not wait to be asked.
+- Gautham's commits on `gautham` use `gan8-uw` `<gan8@uw.edu>`. Shamika and Arpana use their own Git identity on their own branches. Do not change global `git config`, and do not pass `--author`.
+- `gh` operations that administer this repo use the `gan8-uw` account.
 - Never add Cursor, AI, or any agent as a co-author.
 - Never add `Co-authored-by` trailers, `Claude-Session` lines, or any other AI attribution to commit messages.
 
