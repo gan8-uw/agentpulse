@@ -19,18 +19,19 @@ to Done with the date. Keep it short.
 
 ## Gautham: backend, MCP, PayPal
 
-Now:
-- [ ] Create PayPal sandbox app (business + personal test accounts); enable Payouts; fill `backend/.env`
-- [ ] Get OpenRouter and/or NVIDIA NIM keys into `backend/.env` (set `LLM_PROVIDER`)
-- [ ] Deploy backend to Railway
+Full plan and checklist: `backend/PLAN.md` (milestones M1 to M6). Current milestone: **M1**.
 
-Next:
-- [ ] LLM report judge in `services/rewards._check` (via `services/llm.py`)
-- [ ] Seed script (site, funded campaign, agent) for local and demo use
-- [ ] Optional: Postgres
+Now (M1):
+- [ ] Push repo to GitHub, add Shamika and Arpana
+- [ ] PayPal sandbox app + 3 sandbox accounts; `scripts/paypal_check.py` green
+- [ ] OpenRouter and/or NVIDIA NIM keys; `LLM_PROVIDER` set
+- [ ] `POST /dev/fund/{campaign_id}` (DEV_MODE only) for Arpana
+- [ ] Deploy to Railway; post the API URL here
+
+Next (M2): capture verification fix (P0), sandbox order round trip, client ID to Arpana, CORS for Vercel URLs
 
 Done:
-- 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, OpenRouter client
+- 2026-11-06: scaffold, REST API, MCP tools, wallet, trust checks, LLM client (OpenRouter + NIM), docs, tests
 
 ## Shamika: demo store
 

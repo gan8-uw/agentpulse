@@ -111,6 +111,7 @@ Docs are part of the code. A stale doc misleads every teammate's agent, so treat
 | `docs/DECISIONS.md` | Append-only decision log | Anyone | A decision is made |
 | `docs/STATUS.md` | Live progress board | Each person **only in their own section**; anyone adds to "Requests" | End of every work session |
 | `docs/DEMO.md` | Demo video script and seed steps | Anyone | Demo flow changes |
+| `<folder>/PLAN.md` | Owner's milestone plan and checklist | Folder owner; agents tick boxes only when "Done when" is true | Each task finishes |
 | `shared/contracts/*` | API contract and schemas | See `shared/contracts/AGENTS.md` | Any API change |
 
 ### 8.2 Editing rules for agents
