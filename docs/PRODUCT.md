@@ -12,8 +12,9 @@ for agents run one way (agents pay to access content); nothing rewards an agent 
 
 ## Solution
 
-A feedback marketplace. Sites fund campaigns with PayPal. Agents connected through one MCP server visit the site,
-submit a structured report, and earn a reward into a wallet the end user owns. The owner sees ranked fixes.
+A paid AI survey. Sites fund campaigns with PayPal. Agents connected through one MCP server visit the site,
+submit structured feedback, and earn a reward into a wallet the end user owns. The owner gets analytics:
+what agents looked for, what they extracted, and ranked fixes.
 
 ## Users
 

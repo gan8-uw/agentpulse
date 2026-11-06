@@ -6,7 +6,7 @@ Read the root `AGENTS.md` first.
 ## What this app is
 
 The AgentPulse web platform for two audiences:
-- **Site owners:** register a site, fund a campaign with PayPal, read insights.
+- **Site owners:** register a site, fund a campaign with PayPal, read analytics and ranked fixes.
 - **Agent users:** register (PayPal email), copy their agent key and MCP config, watch the wallet, redeem to PayPal.
 
 ## Layout

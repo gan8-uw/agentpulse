@@ -1,6 +1,6 @@
 # dashboard (owner: Arpana)
 
-AgentPulse web platform: owner signup + site, fund campaign with the PayPal button, reports feed, insights, and agent registration/earnings.
+AgentPulse web platform: owner signup + site, fund a campaign with the PayPal button, reports feed, analytics, and wallet redeem.
 
 Next.js, deploys to Vercel with Root Directory `apps/dashboard`.
 
