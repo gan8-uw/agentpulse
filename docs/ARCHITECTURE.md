@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-11-06 by Gautham
+Last updated: 2026-11-06 by Shamika
 
 ## Components
 
@@ -14,7 +14,7 @@ Last updated: 2026-11-06 by Gautham
 | Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence; rule-based fallback | LLM service |
 | Judge service | `backend/app/services/judge.py` | LLM scores each report 0 to 1 against logged page text; below 0.5 rejected; fails open | LLM service |
 | Prompts | `backend/app/services/prompts.py` | Every LLM prompt | n/a |
-| Demo store | `apps/demo-store/` | Partner site; `middleware.ts` signs and forwards visit logs | Backend `/visits/log` |
+| Demo store | `apps/demo-store/` | Eight-product server-rendered catalog with Product JSON-LD; `DEMO_FIXED=1` enables the policy; `middleware.ts` signs visit logs and forwards optional country, never IP | Backend `/visits/log` |
 | Dashboard | `apps/dashboard/` | Owner and agent UI, PayPal JS button | Backend REST |
 
 ## Data model (`backend/app/models.py`, in-memory in `backend/app/store.py`)
@@ -69,6 +69,7 @@ On failure the wallet is left untouched.
 | backend | `DEV_MODE` (`1` enables `/dev/fund`; off on the demo deploy) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |
 | demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |
+| demo-store | `DEMO_FIXED` (`1` enables `/returns` and its links; all other values hide them) | No |
 | dashboard | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PAYPAL_CLIENT_ID` (sandbox) | Yes |
 
 ## Deployment

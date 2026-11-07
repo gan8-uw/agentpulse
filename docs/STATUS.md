@@ -1,6 +1,6 @@
 # Status board
 
-Last updated: 2026-11-06 by Gautham
+Last updated: 2026-11-06 by Shamika
 
 Rules: edit **only your own section** at the end of each session. Anyone may add to "Requests". Move finished items
 to Done with the date. Keep it short.
@@ -37,15 +37,15 @@ Done:
 ## Shamika: demo store
 
 Now:
-- [ ] Style the store; add 6 to 8 products with real-looking details
-- [ ] schema.org `Product` JSON-LD on product pages
-- [ ] `/returns` page behind the `DEMO_FIXED=1` env flag (the "fix" step in the demo)
-
-Next:
-- [ ] Deploy to Vercel; register the site against the backend; set `AGENTPULSE_SITE_KEY`
+- [ ] Deploy to Vercel; register the deployed site against the backend; set `AGENTPULSE_SITE_KEY`. Waiting for Vercel access/project and Gautham's Railway API URL. No Vercel project or CLI login is configured locally; Vercel connection requested. Deployment steps are in `apps/demo-store/README.md`.
 
 Done:
-- (none yet)
+- 2026-11-06: styled responsive Summit Gear store with eight detailed products, local vector illustrations, shipping information, and product metadata.
+- 2026-11-06: schema.org `Product` JSON-LD derived from the visible catalog prices and specifications.
+- 2026-11-06: `/returns` and its links appear only for `DEMO_FIXED=1`; unset and `true` both keep the 404 and hide policy content. Request-time rendering supports the fix after a restart/redeploy.
+- 2026-11-06: signed middleware logging preserved; only optional country forwarded, no IP. Site registered and key configured in ignored local environment for verification.
+- 2026-11-06: root `npm run build` passes. Desktop, 390px, and 320px browser checks pass with no overflow or browser errors; product text is readable without JavaScript. Added repeatable HTTP checks in `apps/demo-store/scripts/check-store.mjs`.
+- 2026-11-06: real local FastAPI/MCP integration passes (Python 3.12): signed direct visits support accepted fail/success reports before/after the fix, each credits $0.08; bad site keys, unlogged pages, and report replays are rejected. MCP `fetch_page` reads product content. PayPal funding/payout and hosted integration are not tested in this session; funding uses the existing local dev route.
 
 ## Arpana: dashboard
 
@@ -65,3 +65,5 @@ Done:
 | From | To | Request | Status |
 | --- | --- | --- | --- |
 | | | | |
+| Shamika | Gautham | Provide the deployed Railway API URL. After the store has a stable Vercel URL, register it and share `AGENTPULSE_SITE_KEY` privately so hosted signed logging can be verified. | Waiting for hosted API and store URL |
+| Shamika | Gautham + Arpana | User requests PayPal login SDK. Add sandbox Log in with PayPal to the intended login surface and agree an auth/session API contract; keep server-side PayPal calls in `backend/app/services/paypal.py`. Current contract has no auth endpoints, so the store does not invent them. Reference: [PayPal login integration](https://developer.paypal.com/log-in/how-it-works/). Login placement awaits user clarification. | Requested; no auth implementation in Shamika's scope |
