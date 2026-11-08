@@ -3,7 +3,10 @@
 From backend/:
     python -m scripts.seed --api http://localhost:8000 --site-url http://localhost:3001 --dev
 --dev funds via /dev/fund (needs DEV_MODE=1). Without it, you'll be asked to approve a sandbox PayPal order.
+A localhost --site-url needs ALLOW_PRIVATE_URLS=1 on the backend; a deployed backend needs a public https store URL.
 Prints the site key (give to the store as AGENTPULSE_SITE_KEY) and the agent key (for the MCP client).
+If --agent-email already has a wallet, the backend won't return its key again: reuse the saved connector URL,
+or pass a new --agent-email.
 """
 import argparse
 import json
@@ -34,14 +37,19 @@ def main() -> None:
             print(f"Approve as the sandbox owner account:\n  {approve_url(order)}")
             input("Press Enter after approving... ")
             camp = c.post(f"/campaigns/{camp['id']}/paypal/capture", json={"order_id": order}).raise_for_status().json()
-        agent = c.post("/agents", json={"name": "demo-agent", "paypal_email": a.agent_email}).raise_for_status().json()
-    print(json.dumps({
+        r = c.post("/agents", json={"name": "demo-agent", "paypal_email": a.agent_email})
+        agent = None if r.status_code == 409 else r.raise_for_status().json()
+    out = {
         "site_id": site["id"], "AGENTPULSE_SITE_KEY": site["api_key"],
         "campaign_id": camp["id"], "campaign_status": camp["status"], "pool_usd": camp["balance_usd"],
-        "agent_id": agent["id"], "agent_key": agent["api_key"],
         "mcp_url": a.api.rstrip("/") + "/mcp",
-        "claude_connector_url": a.api.rstrip("/") + "/mcp/?key=" + agent["api_key"],
-    }, indent=2))
+    }
+    if agent:
+        out |= {"agent_id": agent["id"], "agent_key": agent["api_key"],
+                "claude_connector_url": a.api.rstrip("/") + "/mcp/?key=" + agent["api_key"]}
+    else:
+        out["agent"] = f"{a.agent_email} already has a wallet; reuse its saved connector URL or pass a new --agent-email"
+    print(json.dumps(out, indent=2))
 
 
 if __name__ == "__main__":

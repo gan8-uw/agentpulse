@@ -1,6 +1,6 @@
 # apps/dashboard/AGENTS.md
 
-Owner: Shamika · Last updated: 2026-11-07 by Shamika
+Owner: Shamika · Last updated: 2026-11-08 by Gautham
 Read the root `AGENTS.md` first.
 
 ## What this app is
@@ -23,7 +23,8 @@ app/campaigns/new/         Campaign form, then PayPal button
 app/campaigns/[id]/        Stats, ranked fixes, goal history, reports feed
 app/agents/                Register, agent key + MCP config, wallet, Redeem
 app/connect/               MCP and signed-log integration guide
-app/login/                 Honest unavailable state until company auth exists
+app/login/                 Log in with PayPal (login-panel.tsx) and callback/ (stores the session from the URL fragment)
+lib/session.ts             Session token in localStorage; lib/api.ts sends it as Authorization: Bearer
 ```
 
 ## Rules
@@ -42,8 +43,8 @@ app/login/                 Honest unavailable state until company auth exists
   PayPal 402/502 errors show `paypal.debug_id` after the detail.
 - Show money as `$0.08` (2 decimals). Show report `outcome` as a coloured badge (success, partial, fail).
 - Accessibility: WCAG AA contrast, labelled inputs, keyboard-usable buttons. Readable at 1280px wide.
-- Company sign-in and domain verification have no backend contract yet. Never present browser storage as authentication or simulate successful PayPal login.
-- The browser workspace stores only site IDs. Keep site keys in registration page memory only. Fetch campaigns with `site_id`; do not enumerate all companies through the unfiltered listing.
+- Company sign-in is Log in with PayPal through the backend (D-021); never simulate a successful login in the UI. Domain verification has no contract yet.
+- Signed in, `useWorkspace()` lists sites from `GET /me/sites` and `company` is set. Signed out, the browser workspace stores only site IDs. Keep site keys in registration page memory only. Fetch campaigns with `site_id`; do not enumerate all companies through the unfiltered listing.
 - Registration normalizes website URLs to an HTTP(S) origin and rejects embedded credentials. Backend validation and exact domain matching remain Gautham's responsibility.
 - Keep loading, unavailable-backend, missing-site, empty-report, and missing-PayPal-configuration states usable. Do not fabricate report counts or insights.
 

@@ -4,7 +4,7 @@ import logging
 import os
 from pathlib import Path
 
-from .models import Agent, Campaign, Credit, Payout, Report, Site, Visit
+from .models import Agent, Campaign, Company, Credit, Payout, Report, Session, Site, Visit
 
 log = logging.getLogger(__name__)
 
@@ -15,10 +15,12 @@ visits: dict[str, Visit] = {}
 reports: dict[str, Report] = {}
 credits: dict[str, Credit] = {}
 payouts: dict[str, Payout] = {}
+companies: dict[str, Company] = {}
+sessions: dict[str, Session] = {}  # keyed by token hash
 
 TABLES = {"sites": (sites, Site), "campaigns": (campaigns, Campaign), "agents": (agents, Agent),
           "visits": (visits, Visit), "reports": (reports, Report), "credits": (credits, Credit),
-          "payouts": (payouts, Payout)}
+          "payouts": (payouts, Payout), "companies": (companies, Company), "sessions": (sessions, Session)}
 
 
 def clear() -> None:

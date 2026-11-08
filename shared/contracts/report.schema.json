@@ -12,23 +12,29 @@
   "properties": {
     "goal": {
       "type": "string",
-      "description": "The user query or task the agent was doing"
+      "description": "The user query or task the agent was doing",
+      "minLength": 1,
+      "maxLength": 300
     },
     "pages_visited": {
       "type": "array",
       "items": {
-        "type": "string"
-      }
+        "type": "string",
+        "maxLength": 500
+      },
+      "maxItems": 50
     },
     "data_extracted": {
       "type": "object",
-      "description": "Key facts the agent pulled out, e.g. price, shipping"
+      "description": "Key facts the agent pulled out, e.g. price, shipping (at most 4000 characters as JSON)"
     },
     "missing_or_unclear": {
       "type": "array",
       "items": {
-        "type": "string"
-      }
+        "type": "string",
+        "maxLength": 200
+      },
+      "maxItems": 20
     },
     "outcome": {
       "enum": [
@@ -38,11 +44,13 @@
       ]
     },
     "notes": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 1000
     },
     "region": {
       "type": "string",
-      "description": "Coarse region only, e.g. US-CA"
+      "description": "Coarse region only, e.g. US-CA",
+      "maxLength": 16
     }
   }
 }

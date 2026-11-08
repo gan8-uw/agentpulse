@@ -1,6 +1,6 @@
 # dashboard (owner: Shamika)
 
-Last updated: 2026-11-07 by Shamika
+Last updated: 2026-11-08 by Gautham
 
 AgentPulse company portal, separate from the ecommerce demo. Register a website, create and fund campaigns,
 review reports and fixes, and connect an agent wallet. It works with company websites in any industry.
@@ -28,16 +28,17 @@ Never put PayPal secrets in frontend environment variables. Run the real backend
 
 ## Sandbox access limits
 
-Company authentication and domain verification are not implemented in the backend contract. `/login` explains that
-PayPal company sign-in is unavailable. PayPal Checkout is funding, not authentication. Do not use this prototype
-for private company information or treat website registration as proof of domain ownership.
+Companies sign in with PayPal on `/login` (D-021). The button goes to the backend's `/auth/paypal/start`, PayPal returns
+to `/login/callback#session=<token>`, and the token is kept in `localStorage` under `agentpulse.session.v1` and sent as
+`Authorization: Bearer` by `lib/api.ts`. A 401 clears it. Signed in, websites come from `GET /me/sites` and are private
+to the company. Domain ownership is still not verified, so don't treat registration as proof of ownership.
 
-The workspace stores only website IDs in `localStorage` under `agentpulse.company.site-ids.v1`. It requests each
-known site's campaigns using the contract's site filter and does not use the global campaign listing. This is
-browser convenience, not access control. On another browser, use the website ID form on `/sites` to reopen a site.
-If browser storage is unavailable, the page warns that IDs must be saved separately.
+Signed out, the old sandbox workspace still works: it stores only website IDs in `localStorage` under
+`agentpulse.company.site-ids.v1` and loads each site's campaigns with the site filter. That is browser convenience,
+not access control.
 
-The backend uses in-memory storage. A backend restart removes registrations, campaigns, reports, and wallets.
+The backend keeps everything in Neon Postgres (`DATABASE_URL`), so data survives restarts. The dashboard has no
+database of its own.
 Unavailable saved websites remain visible with a retry/forget option; forgetting removes only the browser shortcut.
 
 ## Agent wallet
@@ -45,7 +46,7 @@ Unavailable saved websites remain visible with a retry/forget option; forgetting
 `/agents` registers a wallet with a sandbox PayPal email, shows the agent key once, and provides MCP configuration.
 Following the demo rule, the browser stores `{id, api_key}` under `agentpulse.agent.v1` and sends `x-agent-key` on
 wallet and payout calls. Use a trusted browser. Forgetting a wallet removes that saved connection, not the backend wallet.
-Redemption requires at least $0.50, confirms the full balance, and calls only the backend redemption endpoint.
+Redemption requires the backend minimum ($0.25 by default, shown from the 400 message), confirms the full balance, and calls only the backend redemption endpoint.
 Payout history can refresh the sandbox PayPal batch status.
 
 ## Verify and deploy

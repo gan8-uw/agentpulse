@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timezone
 import contextlib
 import logging
 from contextlib import asynccontextmanager
@@ -10,8 +11,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import db, store
 from .config import settings
 from .mcp_server import mcp
-from .routers import agents, campaigns, dev, sites, visits
-from .services import llm
+from .routers import agents, auth, campaigns, dev, sites, visits
+from .services import llm, rewards
+from .services.visits import prune as prune_visits
 from .services.paypal import PayPalError
 
 log = logging.getLogger(__name__)
@@ -25,9 +27,16 @@ def _persist() -> None:
         store.save(settings.state_file)
 
 
+rewards.persist = _persist  # save right after money moves, not just on the timer
+
+
 async def _autosave() -> None:
     while True:
         await asyncio.sleep(SAVE_EVERY_S)
+        prune_visits(store.visits)  # on the event loop, so it never races a request
+        now = datetime.now(timezone.utc)
+        for k in [k for k, v in store.sessions.items() if v.expires_at < now]:
+            del store.sessions[k]
         try:
             await asyncio.to_thread(_persist)
         except Exception as e:
@@ -70,7 +79,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for r in (sites.router, campaigns.router, visits.router, agents.router):
+for r in (auth.router, sites.router, campaigns.router, visits.router, agents.router):
     app.include_router(r)
 if settings.dev_mode:
     app.include_router(dev.router)
@@ -93,6 +102,7 @@ def health():
     return {
         "ok": True,
         "paypal": {"configured": bool(settings.paypal_client_id and settings.paypal_client_secret),
+                   "login_redirect_uri": settings.paypal_login_redirect_uri or "<api>/auth/paypal/callback",
                    "env": "sandbox" if "sandbox" in settings.paypal_base_url else "LIVE"},
         "llm_providers": [p.name for p in llm.providers()],
         "dev_mode": settings.dev_mode,

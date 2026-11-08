@@ -1,6 +1,8 @@
+import { clearSession, getSession } from "./session";
 export const API = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
 ).replace(/\/$/, "");
+export const PAYPAL_LOGIN_URL = `${API}/auth/paypal/start`;
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -13,11 +15,15 @@ export class ApiError extends Error {
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set("Content-Type", "application/json");
+  const session = getSession();
+  if (session && !headers.has("Authorization"))
+    headers.set("Authorization", `Bearer ${session}`);
   const res = await fetch(`${API}${path}`, {
     ...init,
     headers,
     cache: "no-store",
   });
+  if (res.status === 401 && session) clearSession(); // expired: show signed-out state
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     const detail =

@@ -97,7 +97,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
   Done when: the agent lists the 5 tools.
 - [ ] **Tune tool docstrings** (agents read them): say when to call each tool, the 30-minute expiry, that `pages_visited`
       must be the URLs fetched, and to describe the goal without personal data. Re-run with the agent and fix anything it gets wrong.
-- [ ] **Agent prompt for the demo** in `docs/DEMO.md` (one paragraph the user types).
+- [x] **Agent prompt for the demo** in `docs/DEMO.md` (one paragraph the user types).
 - [ ] **`fetch_page` against Shamika's deployed store**: readable text, title, nothing broken by the HTML stripping.
       If the text is poor, switch to a better extractor (e.g. `selectolax`; log it in `DECISIONS.md`).
 - [x] **Seed script** `scripts/seed.py --api <url>`: registers the store site, a campaign with tasks
@@ -133,7 +133,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 - [x] **Better insights:** group reports by task; for each task show outcome counts **over time**, so the demo's fail-to-success flip shows;
       the LLM ranks fixes with evidence (which reports, which pages).
 - [x] Prompt text lives in one place (`services/prompts.py`) so it's easy to tune.
-- [ ] Write the "AI tools used" paragraph for Devpost (OpenRouter/NIM models, what each prompt does, MCP).
+- [x] Write the "AI tools used" paragraph for Devpost (OpenRouter/NIM models, what each prompt does, MCP). Root `README.md`.
 
 **Gate M5:** [ ] a junk report gets rejected by the judge live · [ ] insights rank "returns policy" #1 with evidence · [ ] after the fix, the task shows the flip
 

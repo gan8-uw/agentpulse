@@ -14,14 +14,18 @@ class Settings(BaseSettings):
     nvidia_model_smart: str = "deepseek-ai/deepseek-v4.1-flash"  # slower (~12s), better: owner insights
     openrouter_model_smart: str = ""  # optional; empty = use openrouter_model
     llm_provider: str = "openrouter"  # primary: "openrouter" or "nim"; the other is the fallback if its key is set
+    dashboard_url: str = "http://localhost:3000"  # where PayPal login sends the company back (no trailing slash)
+    paypal_login_redirect_uri: str = ""  # optional; default <this API>/auth/paypal/callback. Must match the PayPal app
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
     state_file: str = ""  # JSON snapshot path; used only when DATABASE_URL is empty
     database_url: str = ""  # pooled Neon Postgres URL; empty = memory or STATE_FILE
     rate_mcp_per_min: int = 60      # per agent key
     rate_visits_per_min: int = 300  # per site key (one call per page the agent loads)
     rate_signup_per_min: int = 20   # per client IP, for POST /sites, /agents, /campaigns
+    rate_signup_per_hour: int = 300  # all clients together: backstop against sybil wallets
     min_redeem_usd: float = 0.25  # must stay below what one campaign can pay one agent (5 x $0.08 = $0.40)
-    dev_mode: bool = False  # enables /dev/* routes; keep OFF on the demo deploy
+    allow_private_urls: bool = False  # local dev only: lets sites be http://localhost so fetch_page can reach them
+    dev_mode: bool = False  # enables /dev/* routes (no auth). On for the demo deploy as a PayPal backup only (D-017)
 
 
 settings = Settings()

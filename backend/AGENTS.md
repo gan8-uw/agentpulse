@@ -1,6 +1,6 @@
 # backend/AGENTS.md
 
-Owner: Gautham · Last updated: 2026-11-06 by Gautham
+Owner: Gautham · Last updated: 2026-11-08 by Gautham
 Read the root `AGENTS.md` first.
 
 ## Layout
@@ -12,7 +12,7 @@ app/
   models.py          Pydantic models (Site, Campaign, Agent, Visit, Report, Credit, Payout)
   store.py           In-memory dicts: the "database"; optional JSON snapshot to STATE_FILE (autosave every 5s)
   mcp_server.py      MCP tools: signup, list_campaigns, start_visit, fetch_page, submit_feedback, get_wallet
-  routers/           REST: sites, campaigns, visits, agents
+  routers/           REST: auth (Log in with PayPal, /me), sites, campaigns, visits, agents
   services/
     paypal.py        The ONLY place that calls PayPal
     llm.py           The ONLY place that calls an LLM (OpenRouter or NVIDIA NIM, with fallback)
@@ -36,6 +36,8 @@ scripts/             python -m scripts.<name> from backend/:
   `shared/contracts/api.md` in the same commit. Wallet or owner-sensitive routes need an auth header check.
 - **New MCP tool:** add `@mcp.tool()` in `mcp_server.py`. First parameter `ctx: Context` (hidden from the agent), required args next, `agent_key: str = ""` last; resolve with `_auth(agent_key, ctx)` (argument, then URL `?key=`, then `x-agent-key`). The docstring is what the agent reads, so state exactly what it does and its rules. List it in the contract.
 - **Money:** only `services/rewards.py` changes `balance_usd` or `wallet_usd` or creates `Credit`/`Payout`. Use `round(x, 2)`.
+  Change money state **before** any `await` (claim the visit, debit the wallet), undo it on failure, then call
+  `rewards.save_now()`. Code that awaits between a check and the write lets parallel requests pay twice.
 - **LLM:** prompts go in `services/prompts.py`; call `await llm.chat(prompt, json_mode=True)` and parse defensively (try/except with a non-LLM fallback). An LLM failure must never block a report or a page.
 - **Errors:** raise `HTTPException` in routers; raise `ValueError` in MCP tools (surfaced to the agent as a tool error).
 
@@ -56,6 +58,10 @@ scripts/             python -m scripts.<name> from backend/:
 - NIM models don't all support `response_format`; `llm.chat(json_mode=True)` handles that, so always use it rather than building requests yourself.
 - `fetch_page` makes real HTTP requests; tests that use it need network access.
 - Tests share one `TestClient` from `tests/conftest.py` (the MCP session manager starts once per process) and clear `store` per test. Never create a second `TestClient(app)` in a test file.
+- `ALLOW_PRIVATE_URLS=1` (local only) lets sites be `http://localhost`. Without it, `POST /sites` needs public https and `fetch_page` refuses hosts that resolve to private IPs, follows at most 3 redirects and only on the site's host.
+- A repeat signup for an existing PayPal email never returns the key (`POST /agents` 409; MCP `signup` returns `created: false` and no key).
+- Company auth: `deps.optional_company` / `require_company` read `Authorization: Bearer`; `check_site` / `check_campaign` enforce ownership. A new owner-only route must call one of them. Unowned sites (`owner_company_id: None`) stay open on purpose (seed script).
+- `tests/test_security.py` holds the audit regression tests (races, takeover, SSRF, limits). Keep them passing.
 - `DEV_MODE` is read at startup, so `/dev/*` exists only if the env var was set when the app started.
 
 ## Test

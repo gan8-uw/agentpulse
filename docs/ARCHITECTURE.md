@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-11-07 by Shamika
+Last updated: 2026-11-08 by Gautham
 
 ## Components
 
@@ -38,9 +38,12 @@ Requests read and write the dicts. When `DATABASE_URL` is set, `app/db.py` loads
 `POST /campaigns/{id}/paypal/order`; on approval, `POST /campaigns/{id}/paypal/capture` sets the campaign to `active`
 with balance = budget × 0.8.
 
-The dashboard keeps website IDs in this browser and loads each site's campaigns separately. Registration shows the
-site key once without persisting it. Company sign-in and domain verification are unavailable pending backend contract
-support; the UI labels access as an unauthenticated sandbox. The agent wallet stores its agent ID/key locally under
+**Company sign-in (D-021):** `/login` links to `GET /auth/paypal/start`. PayPal sends the company back to
+`/auth/paypal/callback`, and the backend creates or finds the `Company` (by PayPal user ID), starts a 7-day `Session`,
+and redirects to `<DASHBOARD_URL>/login/callback#session=<token>`. The dashboard stores the token and sends
+`Authorization: Bearer` on every call. It lists the company's websites from `GET /me/sites`, so they follow the company
+to any browser. Signed out, the dashboard falls back to the old browser-only workspace (site IDs in this browser).
+Registration shows the site key once without persisting it. Domain verification is still not implemented. The agent wallet stores its agent ID/key locally under
 the existing demo rule and sends `x-agent-key` on wallet, redemption, and payout-refresh requests.
 
 **Visit and report:** agent `start_visit` returns a token. The agent browses through `fetch_page` (the server fetches and
@@ -48,7 +51,9 @@ logs the page) or directly with header `x-agentpulse-visit`, in which case the s
 signed with `x-agentpulse-site-key`. `submit_feedback` runs the checks in `rewards._check`, then credits the wallet.
 
 **Redeem:** dashboard `POST /agents/{id}/redeem` with `x-agent-key`. One PayPal Payouts call sends the whole balance.
-On failure the wallet is left untouched.
+The wallet is debited before PayPal is called and refunded if the call fails, and the payout ID is the PayPal
+idempotency key, so a double click or retry can't pay twice. Money changes are saved to Postgres immediately, not
+only on the 5-second timer.
 
 ## Security model (why each check exists)
 
@@ -60,7 +65,14 @@ On failure the wallet is left untouched.
 | `pages_visited` ⊆ logged pages, 30-min expiry, one report per visit | `services/rewards.py` | Made-up or replayed reports |
 | Agent key on every MCP call except `signup` (URL `?key=`, header, or argument), `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
 | One agent per PayPal email, 5 paid reports per campaign | `routers/agents.py`, `services/rewards.py` | Sybil farming |
-| `fetch_page` only on the campaign's host | `mcp_server.py` | Using us as an open proxy |
+| Owner session (Log in with PayPal) on owned sites, their campaigns, funding, reports and insights; one-time OAuth `state`; only token hashes stored | `routers/auth.py`, `routers/deps.py` | One company reading or funding another's campaigns |
+| Repeat signup never returns an existing key | `routers/agents.py`, `mcp_server.py` | Wallet takeover by anyone who knows an email |
+| Visit claimed before the judge runs; wallet debited before the payout call | `services/rewards.py` | Parallel requests paying twice |
+| Visits only on funded campaigns; sites must be public https | `mcp_server.py`, `routers/sites.py` | Free proxying of unfunded sites |
+| `fetch_page` only on the campaign's host and port, no private IPs, redirects re-checked, 2 MB cap | `mcp_server.py`, `services/visits.py` | SSRF into Railway's network or cloud metadata |
+| Size limits on reports, campaigns and visit logs; budget ≥ $1, reward > 0 and ≤ pool | `models.py`, `routers/` | Bloated state, LLM cost, negative rewards |
+| Signup limit keyed on the last `X-Forwarded-For` hop, plus a global hourly cap | `routers/deps.py` | Spoofed IPs bypassing the limit |
+| Untrusted text wrapped in `<untrusted>` in prompts | `services/prompts.py` | Prompt injection into the judge |
 | Same pay for every outcome | `services/rewards.py` | Slanted reports |
 | Duplicate fingerprint per agent per campaign | `services/rewards.py` | Re-submitting the same report |
 | LLM judge (fails open) | `services/judge.py` | Junk, made-up or personal-data reports |
@@ -79,7 +91,10 @@ On failure the wallet is left untouched.
 | backend | `MIN_REDEEM_USD` (default 0.25; must stay below 5 × reward) | No |
 | backend | `DATABASE_URL` (pooled Neon Postgres URL; host ends in `-pooler`) | No |
 | backend | `STATE_FILE` (JSON snapshot path; used only when `DATABASE_URL` is empty) | No |
-| backend | `RATE_MCP_PER_MIN`, `RATE_VISITS_PER_MIN`, `RATE_SIGNUP_PER_MIN` (defaults 60, 300, 20) | No |
+| backend | `RATE_MCP_PER_MIN`, `RATE_VISITS_PER_MIN`, `RATE_SIGNUP_PER_MIN`, `RATE_SIGNUP_PER_HOUR` (defaults 60, 300, 20, 300) | No |
+| backend | `DASHBOARD_URL` (where PayPal login returns, e.g. the dashboard's Vercel URL; default `http://localhost:3000`) | No |
+| backend | `PAYPAL_LOGIN_REDIRECT_URI` (optional; default `<API>/auth/paypal/callback`; must match the PayPal app's return URL) | No |
+| backend | `ALLOW_PRIVATE_URLS` (`1` = sites may be `http://localhost`; local dev only, never on a deploy) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |
 | demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |
 | demo-store | `DEMO_FIXED` (`1` enables `/returns` and its links; all other values hide them) | No |

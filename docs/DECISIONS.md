@@ -119,3 +119,15 @@ capture still use the backend contract. Until company authentication and owner-s
 dashboard remembers only site IDs in this browser and labels the workspace as unauthenticated sandbox access.
 Site keys are shown once and never persisted by the dashboard. PayPal login remains pending its backend contract.
 Why: Complete the existing prototype integration without inventing auth endpoints or presenting browser storage as company authentication.
+
+## D-021: Companies sign in with PayPal; sessions live in the Neon store
+Date: 2026-11-08 · By: Gautham · Status: Accepted · Updates D-020 ("PayPal login remains pending")
+Decision: The dashboard signs companies in with Log in with PayPal (Identity API), using the same sandbox app
+(client ID and secret) as Checkout and Payouts. The backend runs the OAuth flow, keeps `Company` and `Session` in
+`store.py` (so they are saved in the same Neon snapshot as everything else, no separate dashboard database), and
+returns a bearer token to `<DASHBOARD_URL>/login/callback` in the URL fragment. Only the token's SHA-256 is stored.
+Sites created while signed in belong to that company, and only its session can manage them. Unowned sites keep working
+for the seed script. At Gautham's request, with D-019 noted, Gautham wired the dashboard login on the `gautham` branch;
+Shamika reviews it in the PR.
+Why: Shamika asked for PayPal login and owner-scoped access (STATUS Requests). A bearer token works across the
+Vercel and Railway domains, where third-party cookies are blocked. One PayPal app keeps setup to one place.
