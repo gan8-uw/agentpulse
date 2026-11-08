@@ -2,7 +2,7 @@
 
 > Single source of truth for how to work here. Claude Code (`CLAUDE.md`), Cursor (`.cursor/rules/`),
 > GitHub Copilot (`.github/copilot-instructions.md`) and Codex all point to this file.
-> Last updated: 2026-11-06 by Gautham
+> Last updated: 2026-11-07 by Shamika
 
 ## 1. What we are building (30-second version)
 
@@ -31,7 +31,7 @@ meaningful use of PayPal **and** AI.
 | --- | --- | --- | --- | --- |
 | `backend/` | Gautham | Python 3.11, FastAPI, MCP (`mcp<2`) | Railway | `backend/AGENTS.md` |
 | `apps/demo-store/` | Shamika | Next.js 15 (App Router), TypeScript | Vercel | `apps/demo-store/AGENTS.md` |
-| `apps/dashboard/` | Arpana | Next.js 15 (App Router), TypeScript | Vercel | `apps/dashboard/AGENTS.md` |
+| `apps/dashboard/` | Shamika | Next.js 15 (App Router), TypeScript | Vercel | `apps/dashboard/AGENTS.md` |
 | `shared/contracts/` | All three | Markdown, JSON Schema | n/a | `shared/contracts/AGENTS.md` |
 | `docs/`, root files | All three | Markdown | n/a | Section 8 below |
 
@@ -88,7 +88,7 @@ npm run build             # must pass before any commit touching apps/
 
 Do not force-push `main` or `dev`. Do not commit or push on another person's branch.
 
-On your own branch, stay in your folder: Gautham `backend/`, Shamika `apps/demo-store/`, Arpana `apps/dashboard/`. Changes to `shared/contracts/` still need a team-chat agreement first.
+On your own branch, stay in your folders: Gautham `backend/`; Shamika `apps/demo-store/` and `apps/dashboard/` (ownership transferred on 2026-11-07). Changes to `shared/contracts/` still need a team-chat agreement first.
 
 ### Commits
 

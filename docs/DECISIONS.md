@@ -1,6 +1,6 @@
 # Decisions log (append-only)
 
-Last updated: 2026-11-06 by Gautham
+Last updated: 2026-11-08 by Gautham
 
 Rules: add new entries at the bottom with the next number. Never edit or delete an old entry's text. To reverse one,
 add a new entry with `Supersedes D-00X` and set the old one's Status to `Superseded by D-00Y`.
@@ -15,7 +15,7 @@ Why: <one or two sentences>
 ```
 
 ## D-001: Monorepo with one folder per owner
-Date: 2026-11-06 · By: Gautham · Status: Accepted
+Date: 2026-11-06 · By: Gautham · Status: Superseded by D-019
 Decision: `backend/` (Gautham), `apps/demo-store/` (Shamika), `apps/dashboard/` (Arpana), `shared/contracts/` (all).
 Why: Three people in parallel with one integration surface (the HTTP contract).
 
@@ -104,3 +104,18 @@ Why: Only hackathon workability in sandbox matters.
 Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes D-014
 Decision: The routers still mutate the dicts in `store.py`. When `DATABASE_URL` is set, startup loads one `app_state` JSON snapshot from Neon and a 5-second timer writes it back. `STATE_FILE` is used only when `DATABASE_URL` is empty. The app uses the pooled URL and turns prepared statements off. `/health` reports `persistence: postgres`.
 Why: A Railway redeploy wipes memory, and a volume is another thing to mount. The Neon project is already there.
+
+## D-019: Shamika owns the company dashboard
+Date: 2026-11-07 · By: Shamika · Status: Accepted · Supersedes D-001
+Decision: At Shamika's explicit direction, `apps/dashboard/` transfers to Shamika alongside `apps/demo-store/`.
+`backend/` stays with Gautham and `shared/contracts/` remains shared. The root `AGENTS.md` ownership table and
+folder boundary rule reflect this transfer. Work lands through Shamika's branch under D-013.
+Why: Shamika is building the separate company portal for registering websites and reviewing agent feedback.
+
+## D-020: Dashboard PayPal Checkout and local sandbox workspace
+Date: 2026-11-07 · By: Shamika · Status: Accepted
+Decision: Add `@paypal/react-paypal-js` 8.x to `apps/dashboard/` for the documented Checkout button. Funding and
+capture still use the backend contract. Until company authentication and owner-scoped site listing exist, the
+dashboard remembers only site IDs in this browser and labels the workspace as unauthenticated sandbox access.
+Site keys are shown once and never persisted by the dashboard. PayPal login remains pending its backend contract.
+Why: Complete the existing prototype integration without inventing auth endpoints or presenting browser storage as company authentication.

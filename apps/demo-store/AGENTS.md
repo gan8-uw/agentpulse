@@ -1,6 +1,6 @@
 # apps/demo-store/AGENTS.md
 
-Owner: Shamika · Last updated: 2026-11-06 by Gautham
+Owner: Shamika · Last updated: 2026-11-06 by Shamika
 Read the root `AGENTS.md` first.
 
 ## What this app is
@@ -12,11 +12,16 @@ and contain one **planted gap**: there is no returns policy. The demo "fix" adds
 
 ```
 middleware.ts            Forwards agent requests (header x-agentpulse-visit) to backend /visits/log, signed
-lib/products.ts          Product data
-app/layout.tsx           Shell and nav
+lib/products.ts          Eight products, specifications, and USD price formatting
+app/layout.tsx           Dynamic server-rendered shell and flag-gated policy links
+app/globals.css          Responsive store styles
+app/components/          Local server-rendered product illustrations
 app/page.tsx             Product list
-app/products/[id]/       Product page
+app/products/[id]/       Product detail, metadata, and Product JSON-LD
 app/shipping/            Shipping info (deliberately no returns info)
+app/returns/             Policy; returns 404 unless DEMO_FIXED is exactly 1
+app/not-found.tsx        Shared 404 without policy content
+scripts/check-store.mjs  Checks rendered pages and both policy states
 ```
 
 ## Rules
@@ -29,6 +34,9 @@ app/shipping/            Shipping info (deliberately no returns info)
   client-side JavaScript runs.
 - Make content easy to check against reports: clear prices, shipping times, product specs. Add schema.org `Product` JSON-LD.
 - No calls to the backend except `/visits/log` in middleware.
+- Middleware forwards only the optional coarse country header, never the IP. Keep the site key server-only.
+- The root layout uses `force-dynamic` so the policy gate is evaluated at request time. Restart locally or redeploy on Vercel after changing environment variables.
+- Keep JSON-LD prices and specifications derived from `lib/products.ts`; escape `<` when serializing JSON-LD.
 
 ## Env
 
@@ -42,3 +50,5 @@ app/shipping/            Shipping info (deliberately no returns info)
 
 `npm run build` from the repo root, then `curl -H "x-agentpulse-visit: test" localhost:3001/` and confirm the backend
 receives a log call (404 for an unknown token is expected).
+Run `node apps/demo-store/scripts/check-store.mjs http://localhost:3001` from the repo root, then restart with
+`DEMO_FIXED=1` and repeat with `--fixed`. See `README.md` for setup and deployment steps.
