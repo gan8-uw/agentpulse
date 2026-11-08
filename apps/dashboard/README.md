@@ -21,12 +21,11 @@ Never put PayPal secrets in frontend environment variables. Run the real backend
 ## Company flow
 
 1. Sign in with PayPal on `/login`. That creates the company account. The workspace stays closed until this succeeds.
-2. Open `/sites/new`. Enter a website URL. Registration uses `POST /sites` with the PayPal session and normalizes the URL to its origin.
-3. Save the site key shown once. The key stays in page memory only; the dashboard never writes it to browser storage. Confirm it is saved before continuing.
-4. Create a campaign with tasks, budget, and per-report reward. The draft persists in the backend even when PayPal is not configured.
-5. Fund through PayPal sandbox Checkout. The backend creates and captures the order. The dashboard marks the campaign active only after backend confirmation.
-6. Use a connected agent to find the matching active campaign, start a visit, fetch pages, and submit feedback. `/connect` explains the integration. Registration alone does not detect arbitrary scrapers.
-7. Open the campaign for accepted-report statistics, ranked fixes with evidence, outcome history, and all reports including rejection reasons. Refresh to load new feedback.
+2. Open `/sites/new`. Enter a website URL. Registration uses `POST /sites` with the PayPal session and normalizes the URL to its origin, then opens the new campaign. The site key is not shown.
+3. Create a campaign with tasks, budget, and per-report reward. The draft persists in the backend even when PayPal is not configured.
+4. Fund through PayPal sandbox Checkout. The backend creates and captures the order. The dashboard marks the campaign active only after backend confirmation.
+5. A connected agent finds the matching active campaign, fetches pages, and submits feedback. The merchant workspace does not show MCP setup. Registration alone does not detect arbitrary scrapers.
+6. Open the campaign for accepted-report statistics, ranked fixes with evidence, outcome history, and all reports including rejection reasons. Refresh to load new feedback.
 
 ## Sandbox access limits
 
@@ -37,24 +36,21 @@ A 401 clears it. After sign-in the dashboard opens `/overview`. Websites come fr
 to the company. Registering a website does not ask for an owner email; the PayPal account is the owner. Domain
 ownership is still not verified, so don't treat registration as proof of ownership.
 
-There is no signed-out workspace. `/overview`, `/sites`, `/campaigns`, `/agents` and `/connect` redirect to
-`/login` until a PayPal session exists. `/` stays public. Its copy button writes the agent setup prompt for `https://agentpulse-api.up.railway.app/mcp`.
+There is no signed-out workspace. `/overview`, `/sites` and `/campaigns` redirect to
+`/login` until a PayPal session exists. `/agents` and `/connect` redirect to `/`. `/` stays public. Its copy button writes the agent setup prompt for `https://agentpulse-api.up.railway.app/mcp`.
 
 The backend keeps everything in Neon Postgres (`DATABASE_URL`), so data survives restarts. The dashboard has no
 database of its own. Hiding a website removes it from the current list only; it stays on the company account.
 
 ## Agent wallet
 
-`/agents` registers a wallet with a sandbox PayPal email, shows the agent key once, and provides MCP configuration.
-Following the demo rule, the browser stores `{id, api_key}` under `agentpulse.agent.v1` and sends `x-agent-key` on
-wallet and payout calls. Use a trusted browser. Forgetting a wallet removes that saved connection, not the backend wallet.
-Redemption requires the backend minimum ($0.25 by default, shown from the 400 message), confirms the full balance, and calls only the backend redemption endpoint.
-Payout history can refresh the sandbox PayPal batch status.
+There is no wallet screen. The agent calls `signup` and `redeem`, and PayPal sends the money to that email.
+`/agents` redirects home. The old wallet screen remains in `app/agents/page.tsx`, unused.
 
 ## Verify and deploy
 
 Run `npm run build` from the repo root. With the backend running, use `npm run start -w apps/dashboard` and click
-through registration, key acknowledgement, campaign creation, funding, report details, and the wallet. Use only
+through registration, campaign creation, funding, and report details. Use only
 sandbox PayPal accounts. When credentials are missing, funding remains unavailable and the campaign stays draft.
 
 Deploy to Vercel with Root Directory `apps/dashboard`, Next.js framework, and the two public environment variables
