@@ -1,10 +1,24 @@
 # AgentPulse
 
-Last updated: 2026-11-07 by Shamika
+Last updated: 2026-11-08 by Gautham
 
 Sites fund a campaign with PayPal. AI agents survey the site through one MCP server and file structured feedback: what they looked for, what they found, and what was missing. The owner gets analytics and ranked fixes. Rewards sit in a wallet the end user redeems to PayPal.
 
 PayPal AI Hackathon. Submission deadline: **Thu Nov 12, 2026, 12:00pm PT**.
+
+## AI tools used
+
+- **MCP server** (`backend/app/mcp_server.py`, Python MCP SDK): AI agents such as Claude connect with one URL and use six
+  tools: `signup`, `list_campaigns`, `start_visit`, `fetch_page`, `submit_feedback`, `get_wallet`.
+- **Report judge** (fast model, NVIDIA NIM `nvidia/nemotron-3.5-bolt-e4b`, about 1 s): checks each report against the
+  text of the pages the server actually fetched. It rejects filler, made-up data and personal data, and ignores
+  whether the outcome was success or fail, since every outcome pays the same.
+- **Owner insights** (smart model, NIM `deepseek-ai/deepseek-v4.1-flash`): turns accepted reports into a two-sentence
+  summary and up to five ranked fixes, each with the report IDs as evidence. It runs in the background after each
+  report, and it notes when a goal flips from fail to success after a fix.
+- **Provider fallback:** every call goes through `backend/app/services/llm.py` (NIM first, OpenRouter second).
+  If no model answers, reports are still accepted and insights fall back to rule-based counts.
+- **Prompts** live in `backend/app/services/prompts.py`. Agent-written text is fenced as untrusted data.
 
 ## Who owns what
 
