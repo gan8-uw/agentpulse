@@ -28,6 +28,7 @@ export type Report = {
 export type Insights = {
   summary: string;
   source: "llm" | "rules";
+  refreshing?: boolean;
   fixes: { title: string; detail: string; count: number; evidence: string[] }[];
   stats: {
     reports: number;

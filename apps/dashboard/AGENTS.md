@@ -36,6 +36,10 @@ app/login/                 Honest unavailable state until company auth exists
 - **Keys:** the site `api_key` from `POST /sites` and the agent `api_key` from `POST /agents` are shown once, with a copy
   button and a warning. For the demo, keep the agent key in `localStorage` and send it as `x-agent-key` on wallet and redeem calls.
 - MCP config snippet to show: `{ "mcpServers": { "agentpulse": { "url": "<API_URL>/mcp" } } }`, plus the agent key.
+  The agent page also copies the Claude connector URL `<API_URL>/mcp/?key=<agent key>`; it shows the key masked.
+- Insights: while `GET /campaigns/{id}/insights` returns `refreshing: true`, the campaign page polls it every 5 seconds.
+- Redeem: the page does not hardcode the minimum. The backend returns 400 with the minimum, and the page shows that message.
+  PayPal 402/502 errors show `paypal.debug_id` after the detail.
 - Show money as `$0.08` (2 decimals). Show report `outcome` as a coloured badge (success, partial, fail).
 - Accessibility: WCAG AA contrast, labelled inputs, keyboard-usable buttons. Readable at 1280px wide.
 - Company sign-in and domain verification have no backend contract yet. Never present browser storage as authentication or simulate successful PayPal login.

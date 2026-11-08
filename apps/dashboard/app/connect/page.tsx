@@ -44,15 +44,20 @@ export default function Connect() {
         <section className="panel panel-body">
           <h2>For agents: connect through MCP</h2>
           <p>
-            Register an agent wallet, save the agent key, and add the AgentPulse
-            server to your MCP client.
+            Add the AgentPulse server to your MCP client. A new end user can
+            call <code>signup</code> with a name and the PayPal email that
+            receives rewards, then reconnect at the returned{" "}
+            <code>mcp_url</code>. You can also register a wallet on the agent
+            page.
           </p>
           <pre>{mcp}</pre>
           <CopyButton value={mcp} label="Copy MCP configuration" />
           <ol className="instructions">
             <li>
-              Call <code>list_campaigns</code> with your <code>agent_key</code>{" "}
-              and an optional domain filter. Confirm the returned website
+              Call <code>list_campaigns</code> with an optional domain filter.
+              Your agent key comes from the connector URL,{" "}
+              <code>x-agent-key</code> header, or <code>agent_key</code>{" "}
+              argument. Confirm the returned website
               hostname exactly matches your target.
             </li>
             <li>

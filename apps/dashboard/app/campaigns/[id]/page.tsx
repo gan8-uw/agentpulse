@@ -55,6 +55,28 @@ function CampaignView({ id }: { id: string }) {
       live = false;
     };
   }, [id, siteId, revision]);
+  const refreshing = data?.insights.refreshing === true;
+  useEffect(() => {
+    if (!refreshing) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      api<Insights>(`/campaigns/${encodeURIComponent(id)}/insights`)
+        .then((insights) => {
+          if (live) setData((d) => (d ? { ...d, insights } : d));
+        })
+        .catch(() => {
+          // Keep the insights already shown; the Refresh button retries.
+          if (live)
+            setData((d) =>
+              d ? { ...d, insights: { ...d.insights, refreshing: false } } : d,
+            );
+        });
+    }, 5000);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [id, refreshing, data?.insights]);
   if (error)
     return (
       <ErrorNotice message={error} retry={() => setRevision((n) => n + 1)} />
@@ -135,6 +157,11 @@ function CampaignView({ id }: { id: string }) {
             />
           </div>
           <div className="panel-body">
+            {insights.refreshing && (
+              <p className="muted small" role="status">
+                Updating AI insights from the latest reports…
+              </p>
+            )}
             {insights.summary && (
               <p className="insight-summary">{insights.summary}</p>
             )}

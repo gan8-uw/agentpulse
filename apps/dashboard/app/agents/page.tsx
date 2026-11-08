@@ -60,6 +60,9 @@ export default function Agents() {
     null,
     2,
   );
+  const connectorUrl = agent
+    ? `${API}/mcp/?key=${encodeURIComponent(agent.api_key)}`
+    : "";
   async function payoutAction(path: string) {
     if (!agent || lock.current) return;
     lock.current = true;
@@ -177,7 +180,7 @@ export default function Agents() {
             <ul>
               <li>One wallet per PayPal email.</li>
               <li>Maximum 5 paid reports per campaign.</li>
-              <li>Redeem from a $0.50 balance.</li>
+              <li>Redeem once your balance reaches the AgentPulse minimum.</li>
             </ul>
             <p className="muted small">
               This is sandbox registration, not PayPal sign-in. Use test
@@ -209,7 +212,7 @@ export default function Agents() {
                 <Metric
                   label="Available balance"
                   value={money(wallet.balance_usd)}
-                  note="Ready for redemption at $0.50"
+                  note="AgentPulse confirms the redemption minimum"
                   icon="wallet"
                 />
                 <Metric
@@ -265,13 +268,13 @@ export default function Agents() {
                 ) : (
                   <button
                     className="button"
-                    disabled={busy || wallet.balance_usd < 0.5}
+                    disabled={busy || wallet.balance_usd <= 0}
                     onClick={() => setConfirm(true)}
                   >
                     {busy
                       ? "Processing…"
-                      : wallet.balance_usd < 0.5
-                        ? "Minimum balance: $0.50"
+                      : wallet.balance_usd <= 0
+                        ? "No balance to redeem"
                         : `Redeem ${money(wallet.balance_usd)}`}
                   </button>
                 )}
@@ -374,8 +377,15 @@ export default function Agents() {
               Agent ID: <code>{agent.id}</code> <CopyButton value={agent.id} />
             </p>
             <p>
-              Add this MCP server configuration to your agent client. Supply
-              your saved agent key as <code>agent_key</code> on each tool call.
+              For a Claude custom connector, add this URL. It contains your
+              agent key, so keep it private.
+            </p>
+            <code className="secret">{`${API}/mcp/?key=••••••••`}</code>
+            <CopyButton value={connectorUrl} label="Copy connector URL" />
+            <p>
+              For other MCP clients, add this server configuration and send
+              your agent key as the <code>x-agent-key</code> header or the{" "}
+              <code>agent_key</code> tool argument.
             </p>
             <pre>{mcp}</pre>
             <CopyButton value={mcp} label="Copy MCP configuration" />

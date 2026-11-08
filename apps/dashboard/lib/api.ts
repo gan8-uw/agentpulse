@@ -24,7 +24,13 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       typeof data?.detail === "string"
         ? data.detail
         : `Request failed (${res.status}). Please try again.`;
-    throw new ApiError(res.status, detail);
+    const debugId = data?.paypal?.debug_id;
+    throw new ApiError(
+      res.status,
+      typeof debugId === "string" && debugId
+        ? `${detail} (PayPal debug ID: ${debugId})`
+        : detail,
+    );
   }
   return res.json() as Promise<T>;
 }
