@@ -90,11 +90,14 @@ async def capture_order(order_id: str) -> dict:
     return await _post(f"/v2/checkout/orders/{order_id}/capture", request_id=f"capture-{order_id}")
 
 
-async def send_payout(email: str, amount_usd: float, note: str) -> dict:
-    """Returns {batch_id, status}. Payouts must be enabled on the sandbox app."""
-    d = await _post("/v1/payments/payouts", {
+async def send_payout(email: str, amount_usd: float, note: str, request_id: str | None = None) -> dict:
+    """Returns {batch_id, status}. Payouts must be enabled on the sandbox app.
+
+    request_id (our payout ID) makes the call idempotent: PayPal returns the same batch on a retry.
+    """
+    d = await _post("/v1/payments/payouts", request_id=request_id and f"payout-{request_id}", body={
         "sender_batch_header": {
-            "sender_batch_id": uuid4().hex,
+            "sender_batch_id": request_id or uuid4().hex,
             "email_subject": "AgentPulse reward",
         },
         "items": [{

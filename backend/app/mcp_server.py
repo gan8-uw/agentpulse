@@ -3,6 +3,7 @@
 Auth: call `signup` with no key. Every other tool needs the agent key in the connector URL
 (`<api>/mcp/?key=<agent key>`), an `x-agent-key` header, or an `agent_key` argument.
 """
+import asyncio
 import re
 from urllib.parse import urljoin, urlparse
 
@@ -13,10 +14,13 @@ from mcp.server.transport_security import TransportSecuritySettings
 from . import store
 from .config import settings
 from .models import ReportIn, Visit
-from .routers.agents import by_key, register_agent, wallet
+from .routers.agents import ALREADY_REGISTERED, by_key, register_agent, wallet
 from .routers.deps import check_signup_limit, signup_ip
 from .services import ratelimit, rewards
-from .services.visits import is_live, normalize, record_page
+from .services.visits import assert_public_host, is_live, normalize, record_page, same_host
+
+MAX_PAGE_BYTES = 2_000_000
+MAX_REDIRECTS = 3
 
 # Host check off so Railway/custom domains work; auth is the agent_key on every tool.
 mcp = FastMCP(
@@ -25,6 +29,12 @@ mcp = FastMCP(
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
 )
 mcp.settings.streamable_http_path = "/"
+
+
+def _hostname(url_or_host: str) -> str:
+    u = url_or_host.strip().lower()
+    host = urlparse(u if "://" in u else f"https://{u}").hostname or ""
+    return host.removeprefix("www.")
 
 
 def _request(ctx: Context | None):
@@ -59,10 +69,13 @@ def signup(ctx: Context, name: str, paypal_email: str) -> dict:
 
     Call this first, with no agent key. paypal_email is the PayPal account that receives rewards.
     The reply includes api_key and mcp_url. Reconnect using mcp_url before calling any other tool.
-    The same PayPal email returns the same wallet (created is false).
+    If this PayPal email already has a wallet, the reply has created=false and no key: use the connector URL
+    the user saved when they first signed up.
     """
     check_signup_limit(signup_ip(_request(ctx)))
     agent, created = register_agent(name, paypal_email)
+    if not created:  # never hand out an existing wallet's key to whoever knows the email
+        return {"id": agent.id, "created": False, "message": ALREADY_REGISTERED}
     req = _request(ctx)
     base = str(req.base_url).rstrip("/") if req is not None else ""
     return {
@@ -77,12 +90,13 @@ def signup(ctx: Context, name: str, paypal_email: str) -> dict:
 
 @mcp.tool()
 def list_campaigns(ctx: Context, domain: str | None = None, agent_key: str = "") -> list[dict]:
-    """List funded campaigns that pay for feedback. Optionally filter by domain."""
+    """List funded campaigns that pay for feedback. Optionally filter by domain (exact hostname, e.g. "shop.example.com")."""
     _auth(agent_key, ctx)
+    want = _hostname(domain) if domain else ""
     out = []
     for c in store.campaigns.values():
         site = store.sites.get(c.site_id)
-        if c.status != "active" or not site or (domain and domain not in site.url):
+        if c.status != "active" or not site or (want and _hostname(site.url) != want):
             continue
         out.append({"campaign_id": c.id, "site_url": site.url, "reward_usd": c.reward_usd, "tasks": c.tasks})
     return out
@@ -90,13 +104,19 @@ def list_campaigns(ctx: Context, domain: str | None = None, agent_key: str = "")
 
 @mcp.tool()
 def start_visit(ctx: Context, campaign_id: str, agent_key: str = "") -> dict:
-    """Start a paid visit (valid 30 min). Browse with fetch_page, or send the token as a header."""
+    """Start a paid visit (valid 30 min) on a funded campaign from list_campaigns.
+
+    Then read pages with fetch_page (preferred: the server keeps the page text that backs up your report),
+    or send visit_token in the x-agentpulse-visit header if your browser can set headers.
+    """
     agent = _auth(agent_key, ctx)
-    if campaign_id not in store.campaigns:
+    c = store.campaigns.get(campaign_id)
+    if not c:
         raise ValueError("unknown campaign")
+    if c.status != "active":
+        raise ValueError("campaign is not funded; pick one from list_campaigns")
     v = Visit(campaign_id=campaign_id, agent_id=agent.id)
     store.visits[v.token] = v
-    c = store.campaigns[campaign_id]
     return {"visit_token": v.token, "expires_at": v.expires_at.isoformat(),
             "site_url": store.sites[c.site_id].url, "tasks": c.tasks,
             "header_name": "x-agentpulse-visit"}
@@ -106,7 +126,8 @@ def start_visit(ctx: Context, campaign_id: str, agent_key: str = "") -> dict:
 async def fetch_page(ctx: Context, visit_token: str, url: str, agent_key: str = "") -> dict:
     """Fetch a page on the campaign's site through AgentPulse. Logged server-side as proof of visit.
 
-    Use this if your browser can't set custom headers. Returns the page title and readable text.
+    url can be a path ("/returns") or a full URL on the campaign's site. Returns the page title and readable
+    text (first 8000 characters). List every page you read in pages_visited when you submit_feedback.
     """
     agent = _auth(agent_key, ctx)
     v = store.visits.get(visit_token)
@@ -114,11 +135,9 @@ async def fetch_page(ctx: Context, visit_token: str, url: str, agent_key: str = 
         raise ValueError("invalid or expired visit")
     site_url = store.sites[store.campaigns[v.campaign_id].site_id].url
     full = urljoin(site_url + "/", url)
-    if urlparse(full).netloc != urlparse(site_url).netloc:
+    if not same_host(full, site_url):
         raise ValueError("url must be on the campaign's site")
-    async with httpx.AsyncClient(timeout=20, follow_redirects=True) as c:
-        r = await c.get(full, headers={"x-agentpulse-visit": visit_token, "user-agent": "AgentPulse-fetch/0.1"})
-    html = r.text
+    r, html = await _fetch_on_site(full, site_url, visit_token)
     title = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
     text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S | re.I)
     text = re.sub(r"<[^>]+>", " ", text)
@@ -128,6 +147,29 @@ async def fetch_page(ctx: Context, visit_token: str, url: str, agent_key: str = 
     v.page_text[normalize(path)] = text[:8000]
     return {"status": r.status_code, "url": str(r.url), "title": title.group(1).strip() if title else "",
             "text": text[:8000]}
+
+
+async def _fetch_on_site(url: str, site_url: str, visit_token: str) -> tuple[httpx.Response, str]:
+    """GET url, following at most MAX_REDIRECTS redirects and only on the site's own host; refuses private IPs.
+    Reads at most MAX_PAGE_BYTES."""
+    headers = {"x-agentpulse-visit": visit_token, "user-agent": "AgentPulse-fetch/0.2"}
+    async with httpx.AsyncClient(timeout=20, follow_redirects=False) as c:
+        for _ in range(MAX_REDIRECTS + 1):
+            await asyncio.to_thread(assert_public_host, urlparse(url).hostname or "")
+            async with c.stream("GET", url, headers=headers) as r:
+                if r.is_redirect:
+                    nxt = urljoin(url, r.headers.get("location", ""))
+                    if not same_host(nxt, site_url):
+                        raise ValueError("the page redirects off the campaign's site")
+                    url = nxt
+                    continue
+                body = b""
+                async for chunk in r.aiter_bytes():
+                    body += chunk
+                    if len(body) > MAX_PAGE_BYTES:
+                        break
+                return r, body[:MAX_PAGE_BYTES].decode(r.encoding or "utf-8", errors="replace")
+    raise ValueError("too many redirects")
 
 
 @mcp.tool()

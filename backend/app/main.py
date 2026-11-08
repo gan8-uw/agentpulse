@@ -11,7 +11,8 @@ from . import db, store
 from .config import settings
 from .mcp_server import mcp
 from .routers import agents, campaigns, dev, sites, visits
-from .services import llm
+from .services import llm, rewards
+from .services.visits import prune as prune_visits
 from .services.paypal import PayPalError
 
 log = logging.getLogger(__name__)
@@ -25,9 +26,13 @@ def _persist() -> None:
         store.save(settings.state_file)
 
 
+rewards.persist = _persist  # save right after money moves, not just on the timer
+
+
 async def _autosave() -> None:
     while True:
         await asyncio.sleep(SAVE_EVERY_S)
+        prune_visits(store.visits)  # on the event loop, so it never races a request
         try:
             await asyncio.to_thread(_persist)
         except Exception as e:

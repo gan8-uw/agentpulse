@@ -13,7 +13,8 @@ uvicorn app.main:app --reload --port 8000
 - MCP endpoint: http://localhost:8000/mcp (streamable HTTP)
 - Storage is the dicts in `app/store.py`. Set `DATABASE_URL` (pooled Neon URL) and restarts load the last Postgres snapshot. `STATE_FILE` is the file fallback when `DATABASE_URL` is empty.
 - `GET /health` shows whether PayPal and LLM keys are configured, dev mode, and persistence. Use it after every deploy.
-- Rate limits (per minute): 60 MCP calls per agent, 300 visit logs per site, 20 signups per IP. Over the limit: HTTP 429 or an MCP tool error.
+- Rate limits (per minute): 60 MCP calls per agent, 300 visit logs per site, 20 signups per IP (IP = last `X-Forwarded-For` hop), plus 300 signups per hour across everyone. Over the limit: HTTP 429 or an MCP tool error.
+- Sites must be public `https://` URLs. For a local store (`http://localhost:3001`), set `ALLOW_PRIVATE_URLS=1` (already in `.env.example`). Never set it on Railway.
 
 Layout: `routers/` REST endpoints, `mcp_server.py` agent tools, `services/paypal.py` Orders + Payouts,
 `services/insights.py` LLM summary, `services/llm.py` LLM client: OpenRouter or NVIDIA NIM with fallback (all AI calls go here), `services/rewards.py` report acceptance, wallet credits, PayPal redemption.

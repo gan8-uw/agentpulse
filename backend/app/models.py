@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+import json
+from typing import Annotated, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 def _id() -> str:
@@ -55,13 +56,20 @@ class Visit(BaseModel):
 
 class ReportIn(BaseModel):
     """Mirrors shared/contracts/report.schema.json."""
-    goal: str
-    pages_visited: list[str]
+    goal: str = Field(min_length=1, max_length=300)
+    pages_visited: list[Annotated[str, Field(max_length=500)]] = Field(max_length=50)
     data_extracted: dict
-    missing_or_unclear: list[str]
+    missing_or_unclear: list[Annotated[str, Field(max_length=200)]] = Field(max_length=20)
     outcome: Literal["success", "partial", "fail"]
-    notes: str | None = None
-    region: str | None = None
+    notes: str | None = Field(default=None, max_length=1000)
+    region: str | None = Field(default=None, max_length=16)
+
+    @field_validator("data_extracted")
+    @classmethod
+    def _small(cls, v: dict) -> dict:
+        if len(json.dumps(v, default=str)) > 4000:
+            raise ValueError("data_extracted is too large (max 4000 characters as JSON)")
+        return v
 
 
 class Report(ReportIn):

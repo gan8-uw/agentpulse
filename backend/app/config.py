@@ -20,8 +20,10 @@ class Settings(BaseSettings):
     rate_mcp_per_min: int = 60      # per agent key
     rate_visits_per_min: int = 300  # per site key (one call per page the agent loads)
     rate_signup_per_min: int = 20   # per client IP, for POST /sites, /agents, /campaigns
+    rate_signup_per_hour: int = 300  # all clients together: backstop against sybil wallets
     min_redeem_usd: float = 0.25  # must stay below what one campaign can pay one agent (5 x $0.08 = $0.40)
-    dev_mode: bool = False  # enables /dev/* routes; keep OFF on the demo deploy
+    allow_private_urls: bool = False  # local dev only: lets sites be http://localhost so fetch_page can reach them
+    dev_mode: bool = False  # enables /dev/* routes (no auth). On for the demo deploy as a PayPal backup only (D-017)
 
 
 settings = Settings()

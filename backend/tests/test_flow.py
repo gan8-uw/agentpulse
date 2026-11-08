@@ -35,10 +35,11 @@ def test_bad_agent_key_rejected(c):
     assert is_error
 
 
-def test_one_agent_per_paypal_email(c):
+def test_one_agent_per_paypal_email_and_no_key_on_repeat(c):
     _, _, agent = setup(c)
-    again = c.post("/agents", json={"name": "b", "paypal_email": "USER@example.com"}).json()
-    assert again["id"] == agent["id"]
+    again = c.post("/agents", json={"name": "b", "paypal_email": "USER@example.com"})
+    assert again.status_code == 409
+    assert agent["api_key"] not in again.text
 
 
 def test_per_campaign_cap(c):
@@ -86,8 +87,8 @@ def test_signup_same_paypal_email_returns_the_same_wallet(c):
     _, again = call(c, "signup", {"name": "B", "paypal_email": "same@example.com"})
     first, second = json.loads(text), json.loads(again)
     assert first["id"] == second["id"]
-    assert first["api_key"] == second["api_key"]
     assert second["created"] is False
+    assert "api_key" not in second and first["api_key"] not in again  # knowing an email must not reveal the key
 
 
 def test_signup_rejects_a_bad_email(c):

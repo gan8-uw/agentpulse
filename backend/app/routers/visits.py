@@ -1,5 +1,7 @@
+import hmac
+
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import store
 from ..config import settings
@@ -14,11 +16,11 @@ router = APIRouter(prefix="/visits", tags=["visits"])
 
 
 class VisitLog(BaseModel):
-    visit_token: str
-    path: str
-    user_agent: str | None = None
+    visit_token: str = Field(max_length=64)
+    path: str = Field(max_length=2048)
+    user_agent: str | None = Field(default=None, max_length=512)
     ip: str | None = None  # accepted for compatibility, never stored
-    region: str | None = None  # coarse only, e.g. "US" or "US-CA"
+    region: str | None = Field(default=None, max_length=16)  # coarse only, e.g. "US" or "US-CA"
 
 
 @router.post("/log")
@@ -31,7 +33,7 @@ def log_visit(body: VisitLog, x_agentpulse_site_key: str = Header(default="")):
     if not v:
         raise HTTPException(404, "unknown visit token")
     site = store.sites[store.campaigns[v.campaign_id].site_id]
-    if x_agentpulse_site_key != site.api_key:
+    if not hmac.compare_digest(x_agentpulse_site_key.encode(), site.api_key.encode()):
         raise HTTPException(401, "bad site key")
     if not ratelimit.allow(f"visits:{site.id}", settings.rate_visits_per_min):
         raise HTTPException(429, "too many visit logs, slow down")

@@ -1,10 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import BaseModel, Field, field_validator
 
 from .. import store
 from .deps import signup_limit
 from ..models import Campaign, Report
 from ..services import insights, paypal
+from ..services import rewards
 from ..services.rewards import PLATFORM_FEE
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
@@ -12,9 +15,16 @@ router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
 class CampaignIn(BaseModel):
     site_id: str
-    budget_usd: float = 10.0
-    reward_usd: float = 0.08
-    tasks: list[str] = []
+    budget_usd: float = Field(10.0, ge=1, le=1000)
+    reward_usd: float = Field(0.08, gt=0, le=1)
+    tasks: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(default_factory=list, max_length=10)
+
+    @field_validator("budget_usd", "reward_usd")
+    @classmethod
+    def _cents(cls, v: float) -> float:
+        if round(v, 2) != v:
+            raise ValueError("use whole cents (at most 2 decimals)")
+        return v
 
 
 class CaptureIn(BaseModel):
@@ -31,6 +41,8 @@ def _get(cid: str) -> Campaign:
 def create_campaign(body: CampaignIn):
     if body.site_id not in store.sites:
         raise HTTPException(404, "site not found")
+    if body.reward_usd > round(body.budget_usd * (1 - PLATFORM_FEE), 2):
+        raise HTTPException(400, "reward_usd is larger than the reward pool")
     c = Campaign(**body.model_dump())
     store.campaigns[c.id] = c
     return c
@@ -83,6 +95,7 @@ async def capture(cid: str, body: CaptureIn):
         raise HTTPException(409, "order_id does not match this campaign's order")
     c.paypal_capture_id = verify_capture(c, await paypal.capture_order(body.order_id))
     activate(c)
+    rewards.save_now()
     return c
 
 

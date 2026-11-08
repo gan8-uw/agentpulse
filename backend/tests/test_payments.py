@@ -85,7 +85,7 @@ def _rich_agent(c):
 def test_redeem_success_zeroes_wallet(c, monkeypatch):
     agent = _rich_agent(c)
 
-    async def ok(email, amount, note):
+    async def ok(email, amount, note, request_id=None):
         return {"batch_id": "B-1", "status": "PENDING"}
 
     monkeypatch.setattr(paypal, "send_payout", ok)
@@ -104,7 +104,7 @@ def test_redeem_success_zeroes_wallet(c, monkeypatch):
 def test_redeem_failure_keeps_wallet(c, monkeypatch):
     agent = _rich_agent(c)
 
-    async def boom(email, amount, note):
+    async def boom(email, amount, note, request_id=None):
         raise RuntimeError("paypal down")
 
     monkeypatch.setattr(paypal, "send_payout", boom)
