@@ -1,6 +1,6 @@
 # Decisions log (append-only)
 
-Last updated: 2026-11-06 by Gautham
+Last updated: 2026-11-07 by Shamika
 
 Rules: add new entries at the bottom with the next number. Never edit or delete an old entry's text. To reverse one,
 add a new entry with `Supersedes D-00X` and set the old one's Status to `Superseded by D-00Y`.
@@ -15,7 +15,7 @@ Why: <one or two sentences>
 ```
 
 ## D-001: Monorepo with one folder per owner
-Date: 2026-11-06 · By: Gautham · Status: Accepted
+Date: 2026-11-06 · By: Gautham · Status: Superseded by D-014
 Decision: `backend/` (Gautham), `apps/demo-store/` (Shamika), `apps/dashboard/` (Arpana), `shared/contracts/` (all).
 Why: Three people in parallel with one integration surface (the HTTP contract).
 
@@ -71,6 +71,26 @@ Decision: Agents may commit without being asked. Commits use the configured Git 
 Why: The last commit credited an agent. Authorship stays with the human who owns the repo.
 
 ## D-012: This repo commits as gan8-uw
-Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes the identity clause of D-011
+Date: 2026-11-06 · By: Gautham · Status: Accepted for the `gautham` branch · Supersedes the identity clause of D-011
 Decision: Commits in this repo use `gan8-uw` `<gan8@uw.edu>`. `gh` uses the `gan8-uw` account. Global Git config stays unchanged. D-011's ban on AI attribution still applies.
 Why: The GitHub repo is `gan8-uw/agentpulse`. Other configured identities were attaching commits to a different person.
+
+## D-013: One branch per person, no direct commits to dev or main
+Date: 2026-11-06 · By: Gautham · Status: Accepted · Supersedes D-012 for `shamika` and `arpana`
+Decision: Gautham commits only on `gautham` as `gan8-uw`. Shamika commits only on `shamika` (`shamika-tissera`). Arpana commits only on `arpana`, with her own Git identity. `dev` accepts pull requests from those three branches only. `main` accepts pull requests from `dev` only. No force-push of `main` or `dev`.
+Why: The repo has a shared `dev` branch and one branch per person. Direct commits to `main` bypassed the other owners.
+
+## D-014: Shamika owns the company dashboard
+Date: 2026-11-07 · By: Shamika · Status: Accepted · Supersedes D-001
+Decision: At Shamika's explicit direction, `apps/dashboard/` transfers to Shamika alongside `apps/demo-store/`.
+`backend/` stays with Gautham and `shared/contracts/` remains shared. The root `AGENTS.md` ownership table and
+folder boundary rule reflect this transfer. Work lands through Shamika's branch under D-013.
+Why: Shamika is building the separate company portal for registering websites and reviewing agent feedback.
+
+## D-015: Dashboard PayPal Checkout and local sandbox workspace
+Date: 2026-11-07 · By: Shamika · Status: Accepted
+Decision: Add `@paypal/react-paypal-js` 8.x to `apps/dashboard/` for the documented Checkout button. Funding and
+capture still use the backend contract. Until company authentication and owner-scoped site listing exist, the
+dashboard remembers only site IDs in this browser and labels the workspace as unauthenticated sandbox access.
+Site keys are shown once and never persisted by the dashboard. PayPal login remains pending its backend contract.
+Why: Complete the existing prototype integration without inventing auth endpoints or presenting browser storage as company authentication.

@@ -1,5 +1,7 @@
 # AgentPulse
 
+Last updated: 2026-11-07 by Shamika
+
 Sites fund a campaign with PayPal. AI agents survey the site through one MCP server and file structured feedback: what they looked for, what they found, and what was missing. The owner gets analytics and ranked fixes. Rewards sit in a wallet the end user redeems to PayPal.
 
 PayPal AI Hackathon. Submission deadline: **Thu Nov 12, 2026, 12:00pm PT**.
@@ -12,7 +14,7 @@ Work inside your own folder. Cross-folder changes go through a PR the owner revi
 | --- | --- | --- | --- | --- |
 | `backend/` | API, MCP server, PayPal (Orders + Payouts), insights LLM | Python, FastAPI | Railway | Gautham |
 | `apps/demo-store/` | Demo partner website agents visit | Next.js | Vercel | Shamika |
-| `apps/dashboard/` | Web platform: owner signup, fund campaign, analytics, wallet redeem | Next.js | Vercel | Arpana |
+| `apps/dashboard/` | Company portal: register websites, fund campaigns, analytics, wallet redeem | Next.js | Vercel | Shamika |
 | `shared/contracts/` | API + report schema everyone codes against | JSON Schema, Markdown | n/a | Everyone (agree before changing) |
 
 ## How the pieces talk
@@ -60,7 +62,7 @@ npm run dev:dashboard   # http://localhost:3000
 
 ## Git workflow
 
-- Branch per person: `gautham/...`, `shamika/...`, `arpana/...`; PR into `main`.
+- Direct commits only on `gautham`, `shamika`, and `arpana`, each by that person. `dev` takes pull requests from those branches. `main` takes pull requests from `dev`. See `AGENTS.md`.
 - Changing `shared/contracts/`? Post in the team chat first, update both sides in the same PR.
 
 ## License

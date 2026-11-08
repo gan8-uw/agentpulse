@@ -1,13 +1,23 @@
-export const metadata = { title: "AgentPulse", description: "Get paid AI-agent feedback on your site" };
+import "./globals.css";
+import { Shell } from "./components/shell";
+export const metadata = {
+  title: {
+    default: "AgentPulse | Company workspace",
+    template: "%s | AgentPulse",
+  },
+  description:
+    "Register your website, fund agent feedback, and discover what to improve.",
+};
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: "system-ui", maxWidth: 1100, margin: "0 auto", padding: 24 }}>
-        <nav>
-          <a href="/">AgentPulse</a> · <a href="/campaigns/new">New campaign</a> · <a href="/agents">For agents</a>
-        </nav>
-        <main>{children}</main>
+      <body>
+        <Shell>{children}</Shell>
       </body>
     </html>
   );

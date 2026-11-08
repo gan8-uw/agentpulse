@@ -2,7 +2,7 @@
 
 > Single source of truth for how to work here. Claude Code (`CLAUDE.md`), Cursor (`.cursor/rules/`),
 > GitHub Copilot (`.github/copilot-instructions.md`) and Codex all point to this file.
-> Last updated: 2026-11-06 by Gautham
+> Last updated: 2026-11-07 by Shamika
 
 ## 1. What we are building (30-second version)
 
@@ -31,7 +31,7 @@ meaningful use of PayPal **and** AI.
 | --- | --- | --- | --- | --- |
 | `backend/` | Gautham | Python 3.11, FastAPI, MCP (`mcp<2`) | Railway | `backend/AGENTS.md` |
 | `apps/demo-store/` | Shamika | Next.js 15 (App Router), TypeScript | Vercel | `apps/demo-store/AGENTS.md` |
-| `apps/dashboard/` | Arpana | Next.js 15 (App Router), TypeScript | Vercel | `apps/dashboard/AGENTS.md` |
+| `apps/dashboard/` | Shamika | Next.js 15 (App Router), TypeScript | Vercel | `apps/dashboard/AGENTS.md` |
 | `shared/contracts/` | All three | Markdown, JSON Schema | n/a | `shared/contracts/AGENTS.md` |
 | `docs/`, root files | All three | Markdown | n/a | Section 8 below |
 
@@ -76,15 +76,31 @@ npm run build             # must pass before any commit touching apps/
 
 ## 6. Git workflow
 
-- Branches: `gautham/<topic>`, `shamika/<topic>`, `arpana/<topic>`. PR into `main`. Don't force-push `main`.
-- You may create Git commits automatically when a task is done. Do not wait to be asked.
-- This repo's commits belong to the GitHub account `gan8-uw` (`gan8@uw.edu`). Use that repo-local identity. Do not change global `git config`, and do not pass `--author`.
+### Who may commit
+
+| Branch | Direct commits | How changes land |
+| --- | --- | --- |
+| `gautham` | Gautham only (GitHub `gan8-uw`) | Commit and push here |
+| `shamika` | Shamika only (GitHub `shamika-tissera`) | Commit and push here |
+| `arpana` | Arpana only | Commit and push here |
+| `dev` | Nobody | Pull request from `gautham`, `shamika`, or `arpana` |
+| `main` | Nobody | Pull request from `dev` only |
+
+Do not force-push `main` or `dev`. Do not commit or push on another person's branch.
+
+On your own branch, stay in your folders: Gautham `backend/`; Shamika `apps/demo-store/` and `apps/dashboard/` (ownership transferred on 2026-11-07). Changes to `shared/contracts/` still need a team-chat agreement first.
+
+### Commits
+
+- You may create Git commits automatically when a task is done, only on your own branch from the table above. Do not wait to be asked. Do not commit to `main` or `dev`.
+- Gautham's commits on `gautham` use `gan8-uw` `<gan8@uw.edu>`. Shamika and Arpana use their own Git identity on their own branches. Do not change global `git config`, and do not pass `--author`.
+- `gh` operations that administer this repo use the `gan8-uw` account.
 - Never add Cursor, AI, or any agent as a co-author.
 - Never add `Co-authored-by` trailers, `Claude-Session` lines, or any other AI attribution to commit messages.
 - Commit messages: `<area>: <what changed>`, for example `backend: add LLM judge`, `dashboard: wallet page`,
   `contracts: add GET /campaigns/{id}/visits`, `docs: update status`. The message is only that subject and, if needed, a short body about the change.
 - One logical change per commit. Code and the docs it affects go in the **same** commit.
-- Pull `main` before starting a session; re-read `docs/STATUS.md` and `docs/DECISIONS.md` if they changed.
+- Pull your own branch before starting a session; re-read `docs/STATUS.md` and `docs/DECISIONS.md` if they changed.
 
 ## 7. Definition of done (for every task)
 

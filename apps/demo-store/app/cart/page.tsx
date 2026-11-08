@@ -30,7 +30,7 @@ export default function CartPage() {
         <div className="empty-cart">
           <h2>Your cart is empty</h2>
           <p>Discover something for your next adventure.</p>
-          <Link href="/#products" className="primary-button">
+          <Link href="/#gear" className="primary-button">
             Continue Shopping
           </Link>
         </div>
@@ -39,11 +39,15 @@ export default function CartPage() {
           <div>
             {cartProducts.map((product) => (
               <div className="cart-item" key={product.id}>
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="cart-image"
-                />
+                {product.image ? (
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="cart-image"
+                  />
+                ) : (
+                  <div className="cart-image" aria-hidden="true" />
+                )}
 
                 <div className="cart-item-info">
                   <Link href={`/products/${product.id}`}>

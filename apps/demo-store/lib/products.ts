@@ -1,143 +1,157 @@
-
 export type Product = {
   id: string;
   name: string;
   price: number;
   blurb: string;
-  description: string;
   category: string;
-  specifications: string[];
-  image: string;
+  color: string;
+  material: string;
+  specs: Record<string, string>;
+  image?: string;
 };
+
+export const formatPrice = (price: number) => `$${price.toFixed(2)}`;
 
 export const products: Product[] = [
   {
     id: "trail-runner",
     name: "Trail Runner Shoes",
     price: 89,
-    blurb: "Lightweight trail shoes built for adventure.",
-    description:
-      "Take on every trail with confidence. These lightweight trail running shoes provide excellent grip, comfort, and durability for outdoor adventures.",
     category: "Footwear",
-    specifications: [
-      "Lightweight construction",
-      "High-traction rubber outsole",
-      "Breathable upper material",
-      "Cushioned midsole",
-    ],
+    color: "Moss / sand",
+    material: "Recycled mesh upper, rubber outsole",
+    blurb:
+      "Light on your feet, steady on the trail. Breathable mesh and a cushioned midsole keep day hikes comfortable, with a grippy outsole for loose ground.",
+    specs: {
+      Weight: "280 g per shoe (US 9)",
+      Sizes: "US 6–12, whole sizes",
+      Traction: "4 mm rubber lugs",
+      Drop: "6 mm",
+      "Weather protection": "Breathable; not waterproof",
+    },
     image: "/products/trail-runner.jpg",
   },
   {
     id: "daypack-20",
     name: "Daypack 20L",
     price: 59,
-    blurb: "Your perfect companion for everyday adventures.",
-    description:
-      "A versatile 20-liter backpack designed for hiking, travel, and everyday use. Lightweight, comfortable, and spacious enough for your essentials.",
-    category: "Backpacks",
-    specifications: [
-      "20-liter capacity",
-      "Adjustable shoulder straps",
-      "Multiple storage compartments",
-      "Durable outdoor fabric",
-    ],
+    category: "Packs",
+    color: "Forest green",
+    material: "Recycled 210D ripstop nylon",
+    blurb:
+      "Room for the essentials, without the extra weight. A water-resistant daypack with two bottle pockets, a padded back panel, and a sleeve for a 13-inch laptop.",
+    specs: {
+      Capacity: "20 liters",
+      Weight: "540 g",
+      Dimensions: "46 × 27 × 18 cm",
+      Fit: "Adjustable shoulder and sternum straps",
+      "Weather protection": "Water-resistant; not waterproof",
+    },
     image: "/products/daypack-20.jpg",
   },
   {
     id: "bottle-750",
     name: "Insulated Bottle 750ml",
     price: 29,
-    blurb: "Stay hydrated wherever the trail takes you.",
-    description:
-      "A durable insulated stainless steel bottle designed to keep your drinks at the right temperature throughout your adventures.",
-    category: "Accessories",
-    specifications: [
-      "750ml capacity",
-      "Stainless steel construction",
-      "Double-wall insulation",
-      "Leak-resistant lid",
-    ],
+    category: "Hydration",
+    color: "Terracotta",
+    material: "18/8 stainless steel, BPA-free lid",
+    blurb:
+      "A cold sip at the summit. Double-wall vacuum insulation keeps drinks cold for up to 24 hours or hot for up to 12, with a leakproof screw-top lid.",
+    specs: {
+      Capacity: "750 ml",
+      Weight: "340 g",
+      Dimensions: "28 × 8 cm",
+      Insulation: "24 hours cold / 12 hours hot",
+      Care: "Hand wash; not microwave safe",
+    },
     image: "/products/bottle-750.jpg",
   },
   {
-    id: "stormguard-jacket",
-    name: "StormGuard Jacket",
+    id: "ridge-shell",
+    name: "Ridge Rain Shell",
     price: 119,
-    blurb: "Weather protection for unpredictable adventures.",
-    description:
-      "Stay comfortable in changing outdoor conditions with this lightweight weather-resistant jacket designed for hiking and exploration.",
-    category: "Apparel",
-    specifications: [
-      "Weather-resistant outer shell",
-      "Adjustable hood",
-      "Lightweight construction",
-      "Zippered pockets",
-    ],
+    category: "Layers",
+    color: "Ochre",
+    material: "Recycled polyester with a polyurethane membrane",
+    blurb:
+      "For the forecast that changes halfway up. A lightweight rain shell with fully taped seams, an adjustable hood, and zipped hand pockets.",
+    specs: {
+      Weight: "310 g (medium)",
+      Sizes: "Unisex XS–XL",
+      Waterproofing: "10,000 mm hydrostatic head",
+      Breathability: "10,000 g/m²/24h",
+      Fit: "Regular; room for a light midlayer",
+    },
     image: "/products/stormguard-jacket.jpg",
   },
   {
-    id: "alpine-tent",
-    name: "Alpine Tent",
-    price: 199,
-    blurb: "Your home away from home in the wilderness.",
-    description:
-      "A compact camping tent designed for outdoor adventures. Easy to carry and set up, providing shelter for your next camping trip.",
-    category: "Camping",
-    specifications: [
-      "Two-person capacity",
-      "Lightweight design",
-      "Weather-resistant fabric",
-      "Compact carrying bag",
-    ],
-    image: "/products/alpine-tent.jpg",
-  },
-  {
-    id: "trailbeam-headlamp",
-    name: "TrailBeam Headlamp",
-    price: 39,
-    blurb: "Light up every adventure after sunset.",
-    description:
-      "A comfortable LED headlamp designed for camping, hiking, and nighttime activities. Keep your hands free while exploring.",
-    category: "Lighting",
-    specifications: [
-      "LED illumination",
-      "Adjustable head strap",
-      "Multiple brightness modes",
-      "Lightweight design",
-    ],
-    image: "/products/trailbeam-headlamp.jpg",
-  },
-  {
-    id: "trekking-poles",
-    name: "Trekking Poles",
-    price: 49,
-    blurb: "Extra stability on every step of your journey.",
-    description:
-      "Durable trekking poles designed to improve stability and support during hiking adventures across varied terrain.",
-    category: "Hiking",
-    specifications: [
-      "Adjustable length",
-      "Comfortable ergonomic grips",
-      "Lightweight construction",
-      "Durable pole tips",
-    ],
+    id: "trek-poles",
+    name: "Switchback Trekking Poles",
+    price: 69,
+    category: "Trail essentials",
+    color: "Slate / ochre",
+    material: "7075 aluminum shafts, cork grips",
+    blurb:
+      "A little support for the long way down. Adjustable trekking poles with comfortable cork grips, lever locks, and interchangeable rubber tips.",
+    specs: {
+      Weight: "480 g per pair",
+      Length: "Adjustable from 65 to 135 cm",
+      "Packed length": "65 cm",
+      Includes: "Two poles, rubber tips, and trekking baskets",
+      Locks: "External lever locks",
+    },
     image: "/products/trekking-poles.jpg",
   },
   {
-    id: "cloudrest-pad",
-    name: "CloudRest Sleeping Pad",
-    price: 79,
-    blurb: "Rest comfortably beneath the stars.",
-    description:
-      "A comfortable and portable sleeping pad designed for camping trips, backpacking, and outdoor overnight adventures.",
-    category: "Camping",
-    specifications: [
-      "Compact portable design",
-      "Cushioned sleeping surface",
-      "Lightweight materials",
-      "Easy storage",
-    ],
-    image: "/products/cloudrest-pad.jpg",
+    id: "trail-cap",
+    name: "Five-Panel Trail Cap",
+    price: 24,
+    category: "Accessories",
+    color: "Sand / forest",
+    material: "Quick-drying recycled nylon",
+    blurb:
+      "Shade for the switchbacks. A soft, packable cap with breathable side panels and an adjustable back strap that fits neatly into your pack.",
+    specs: {
+      Weight: "55 g",
+      Fit: "Adjustable, 54–61 cm head circumference",
+      Brim: "Flexible 7 cm brim",
+      Care: "Hand wash cold; air dry",
+    },
+  },
+  {
+    id: "camp-mug",
+    name: "Ridgeline Camp Mug",
+    price: 18,
+    category: "Camp essentials",
+    color: "Cream / forest",
+    material: "Enamel-coated steel",
+    blurb:
+      "For the first coffee and the last light. A sturdy enamel mug with a rolled rim and an easy-grip handle, ready for a quiet morning outdoors.",
+    specs: {
+      Capacity: "350 ml",
+      Weight: "150 g",
+      Dimensions: "8 × 9 cm, excluding handle",
+      Care: "Hand wash; not microwave safe",
+      Insulation: "Single wall; use care with hot drinks",
+    },
+  },
+  {
+    id: "merino-socks",
+    name: "Merino Trail Socks",
+    price: 22,
+    category: "Accessories",
+    color: "Heather / moss",
+    material: "60% merino wool, 37% nylon, 3% elastane",
+    blurb:
+      "Small details, better miles. Cushioned heels and toes, a smooth toe seam, and a breathable merino blend make these crew socks an everyday trail staple.",
+    specs: {
+      Weight: "65 g per pair (medium)",
+      Sizes: "S (US 4–6), M (US 7–9), L (US 10–12)",
+      Height: "Crew",
+      Includes: "One pair",
+      Care: "Machine wash cold; air dry",
+    },
   },
 ];
 

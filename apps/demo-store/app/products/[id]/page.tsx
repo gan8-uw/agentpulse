@@ -1,84 +1,131 @@
-
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { products } from "@/lib/products";
+import { formatPrice, products } from "@/lib/products";
+import { ProductArt } from "@/app/components/product-art";
 import ProductActions from "@/components/ProductActions";
-import Image from "next/image";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const p = products.find((product) => product.id === id);
+  return { title: p?.name ?? "Product not found", description: p?.blurb };
+}
+
 export default async function ProductPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = products.find((p) => p.id === id);
-
-  if (!product) notFound();
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    category: product.category,
-    sku: product.id,
-    offers: {
-      "@type": "Offer",
-      price: product.price,
-      priceCurrency: "USD",
-    },
-  };
-
+  const p = products.find((x) => x.id === id);
+  if (!p) notFound();
   return (
-    <div className="product-detail">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: p.name,
+            description: p.blurb,
+            sku: p.id,
+            category: p.category,
+            color: p.color,
+            material: p.material,
+            image: p.image,
+            brand: { "@type": "Brand", name: "Summit Gear" },
+            offers: {
+              "@type": "Offer",
+              price: p.price.toFixed(2),
+              priceCurrency: "USD",
+              itemCondition: "https://schema.org/NewCondition",
+            },
+            additionalProperty: Object.entries(p.specs).map(
+              ([name, value]) => ({ "@type": "PropertyValue", name, value }),
+            ),
+          }).replace(/</g, "\\u003c"),
         }}
       />
-
-      <Link href="/#products" className="back-link">
-        ← Back to all products
-      </Link>
-
-      <div className="product-detail-grid">
-        <div className="product-detail-image">
-        <Image
-         src={product.image}
-          alt={product.name}
-          width={700}
-          height={700}
-          className="product-photo"
-        />
-      </div>
-
-        <div className="product-detail-content">
-          <span className="eyebrow">
-            {product.category.toUpperCase()}
-          </span>
-
-          <h1>{product.name}</h1>
-          <p className="detail-price">
-            ${product.price.toFixed(2)}
-          </p>
-          <p className="detail-blurb">{product.blurb}</p>
-          <p className="detail-description">
-            {product.description}
-            <ProductActions product={product} />
-          </p>
-
-          <h2>Specifications</h2>
-          <ul className="specifications">
-            {product.specifications.map((spec) => (
-              <li key={spec}>{spec}</li>
-            ))}
-          </ul>
-
-          <Link href="/shipping" className="shipping-link">
-            View shipping information →
-          </Link>
+      <div className="container product-page">
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link href="/#gear">All gear</Link>
+          <span aria-hidden="true">/</span>
+          <span>{p.name}</span>
+        </nav>
+        <div className="product-detail">
+          <div className="detail-art">
+            {p.image ? (
+              <div className="product-detail-image">
+                <Image
+                  src={p.image}
+                  alt={p.name}
+                  width={700}
+                  height={700}
+                  className="product-photo"
+                />
+              </div>
+            ) : (
+              <ProductArt id={p.id} />
+            )}
+            <span>SUMMIT GEAR / {p.category.toUpperCase()}</span>
+          </div>
+          <div className="detail-copy">
+            <p className="eyebrow">{p.category}</p>
+            <h1>{p.name}</h1>
+            <p className="detail-price">
+              {formatPrice(p.price)} <span>USD</span>
+            </p>
+            <p className="detail-description">{p.blurb}</p>
+            <ProductActions product={p} />
+            <dl className="specs">
+              <div>
+                <dt>Color</dt>
+                <dd>{p.color}</dd>
+              </div>
+              <div>
+                <dt>Material</dt>
+                <dd>{p.material}</dd>
+              </div>
+              {Object.entries(p.specs).map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="shipping-note">
+              <strong>Ready for your next outing.</strong>
+              <p>
+                Ships within 2 business days. Delivery takes another 3–5
+                business days within the US.
+              </p>
+              <p>
+                {p.price > 50
+                  ? "This item qualifies for free US shipping."
+                  : "US shipping is $5.95. Free on orders over $50."}
+              </p>
+              <Link href="/shipping">Shipping details</Link>
+              {process.env.DEMO_FIXED === "1" && (
+                <>
+                  {" "}
+                  · <Link href="/returns">Returns policy</Link>
+                </>
+              )}
+            </div>
+            <p className="catalog-notice">
+              Demo catalog — this item is not available to purchase.
+            </p>
+          </div>
         </div>
+        <Link className="text-link back-link" href="/#gear">
+          ← Explore all gear
+        </Link>
       </div>
-    </div>
+    </>
   );
 }
