@@ -17,7 +17,7 @@ lib/types.ts               Types for the existing backend contract
 app/components/            Shell, browser workspace, shared UI, PayPal Checkout
 components/ui/             Tailwind UI. `dev-tool-landing-page.tsx` is the public home
 app/globals.css            Light workspace styles in `@layer base`, same white and rose palette as the public landing, plus Tailwind utilities (no preflight)
-app/page.tsx               Public landing. Copy button writes the agent connection prompt, which includes `<API>/mcp`. "Website sign in" goes to `/login`
+app/page.tsx               Public landing. Copy button writes the agent setup prompt for the public MCP. "Website sign in" goes to `/login`
 app/overview/              Company workspace overview (the old home)
 app/sites/                 Website list, registration, and per-site campaigns
 app/campaigns/             Campaign list
@@ -41,7 +41,7 @@ lib/session.ts             Session token in localStorage; lib/api.ts sends it as
   `POST /campaigns/{id}/paypal/capture` with `{order_id}`. Never handle PayPal secrets or capture on the client.
 - **Keys:** the site `api_key` from `POST /sites` and the agent `api_key` from `POST /agents` are shown once, with a copy
   button and a warning. For the demo, keep the agent key in `localStorage` and send it as `x-agent-key` on wallet and redeem calls.
-- The public MCP link on `/` is `<API_URL>/mcp` with no key and no account. The landing copy button writes a prompt that tells the agent to connect there, call `signup`, then reconnect at the returned `mcp_url`.
+- The landing copy button writes a prompt for `https://agentpulse-api.up.railway.app/mcp` (no key, no account). It tells the agent to install that server, call `signup`, reconnect at `mcp_url`, web-search on its own, match results with `list_campaigns`, then `fetch_page` and `submit_feedback`. The server does not scrape the open web.
   `/connect` still shows the JSON config. The agent page copies `<API_URL>/mcp/?key=<agent key>` only after a wallet exists, with the key masked.
 - Insights: while `GET /campaigns/{id}/insights` returns `refreshing: true`, the campaign page polls it every 5 seconds.
 - Redeem: the page does not hardcode the minimum. The backend returns 400 with the minimum, and the page shows that message.

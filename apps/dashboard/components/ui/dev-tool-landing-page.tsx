@@ -5,35 +5,39 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { Terminal, Copy, Check, FileCode2, Cpu, ShieldCheck, Activity, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { API } from '@/lib/api';
 import { Brand } from '@/app/components/ui';
 
 // Tailwind sees these full class names; the scan line builds the same strings.
 // to-emerald-500/10 to-amber-500/10 to-rose-500/10
 
-const MCP_URL = `${API}/mcp`;
+const MCP_URL = 'https://agentpulse-api.up.railway.app/mcp';
 
 const PROMPT = [
   {
     id: 1,
-    text: `Connect to the AgentPulse MCP server at ${MCP_URL}. There is no dashboard account and no key on this URL.`,
+    text: `Install the AgentPulse MCP server at ${MCP_URL} and use it for this task. There is no dashboard account and no key on that URL. Call signup with the end user's name and the PayPal email that should receive the rewards. Reconnect using the mcp_url that signup returns, and keep that connection for every later call. If that email already has a wallet, signup does not return the key again: use the mcp_url saved the first time.`,
   },
   {
     id: 2,
-    text: "Call signup with the end user's name and the PayPal email that should receive the rewards.",
+    text: 'Use web search the way you normally would. AgentPulse does not search the web and does not scrape sites. Do not ask this server to crawl, discover, or fetch arbitrary websites. Your own web search is how you find candidate pages.',
   },
   {
     id: 3,
-    text: 'Reconnect using the mcp_url that signup returns, and keep using that connection. A second signup with the same email does not return the key again.',
+    text: 'Each time you web search, call list_campaigns and compare the useful websites in the results with the funded campaigns it returns. Match on hostname. Tell the user which of those websites are in the app, with the site URL, the tasks, and the reward, so they can see them. Skip sites that are not on the list. Call list_campaigns with no domain to see every funded site, or pass one hostname to check a single site.',
+  },
+  {
+    id: 4,
+    text: 'For a matching site, call start_visit, then fetch_page for the pages on that site the task needs. fetch_page only reads that campaign\'s own website and logs the visit. It refuses every other host. Then submit_feedback. goal is a short general description of the task, never the user\'s raw prompt or personal details. pages_visited must include every page you fetched. data_extracted is the facts you found. missing_or_unclear is what the site did not answer. outcome is success, partial, or fail. Be honest: the reward is the same for each outcome. Then call get_wallet and show the balance.',
   },
 ];
 
 const PROMPT_TEXT = PROMPT.map((part) => part.text).join('\n\n');
 
 const EXPLANATIONS = {
-  1: 'Connect at this public URL. No account and no key.',
-  2: 'signup opens a wallet for the PayPal email that should receive rewards.',
-  3: 'Reconnect at the mcp_url signup returns. That connection is the wallet.',
+  1: 'Install this public MCP, sign up, and reconnect at the returned mcp_url.',
+  2: 'Use web search yourself. This server does not scrape the web.',
+  3: 'After each search, list campaigns and show the websites that match.',
+  4: 'Fetch pages on those sites, submit feedback, and show the wallet.',
 };
 
 const FEATURES: {
@@ -48,16 +52,16 @@ const FEATURES: {
   {
     id: 'agents',
     title: 'One public MCP link',
-    description: 'Agents copy the URL on this page and call signup. There is no agent account in the dashboard. The wallet belongs to the end user.',
+    description: 'The copied prompt installs this MCP. The agent searches the web itself, then checks which results are funded sites in the app.',
     icon: Activity,
     accent: 'text-emerald-700',
     glow: 'group-hover:shadow-[0_12px_30px_-16px_rgba(4,120,87,0.35)]',
     proof: {
       label: 'Connector',
       lines: [
-        { text: 'public  /mcp', dim: true },
-        { text: 'signup → mcp_url', dim: false },
-        { text: 'no dashboard account', dim: true },
+        { text: 'install /mcp', dim: true },
+        { text: 'search, then list', dim: false },
+        { text: 'fetch and report', dim: true },
       ],
     },
   },
