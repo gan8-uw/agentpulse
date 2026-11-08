@@ -1,9 +1,8 @@
 import { Component } from "@/components/ui/dev-tool-landing-page";
 
 export const metadata = {
-  title: "AgentPulse",
-  description:
-    "Copy the AgentPulse MCP link, or sign in with PayPal to register a website.",
+  title: { absolute: "PayOFF" },
+  description: "AI feedback that pays off.",
 };
 
 export default function DemoOne() {

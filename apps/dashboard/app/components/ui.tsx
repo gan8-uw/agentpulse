@@ -90,7 +90,7 @@ export function Brand({
           />
         </svg>
       </span>
-      AgentPulse<span className="brand-dot" aria-hidden="true">.</span>
+      PayOFF<span className="brand-dot" aria-hidden="true">.</span>
     </Link>
   );
 }
