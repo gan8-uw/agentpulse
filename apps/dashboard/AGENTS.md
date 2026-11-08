@@ -17,7 +17,7 @@ lib/types.ts               Types for the existing backend contract
 app/components/            Shell, browser workspace, shared UI, PayPal Checkout
 components/ui/             Tailwind UI. `dev-tool-landing-page.tsx` is the public home
 app/globals.css            Light workspace styles in `@layer base`, same white and rose palette as the public landing, plus Tailwind utilities (no preflight)
-app/page.tsx               Public landing. Copy button writes the agent setup prompt for the public MCP. "Website sign in" goes to `/login`
+app/page.tsx               Public landing. Copy button writes the agent setup prompt for the public MCP. "Want to start a campaign? Sign in" goes to `/login`
 app/overview/              Company workspace overview (the old home)
 app/sites/                 Website list, registration, and per-site campaigns
 app/campaigns/             Campaign list

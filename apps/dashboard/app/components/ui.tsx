@@ -73,9 +73,11 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
 export function Brand({
   href = "/",
   inline = false,
+  tagline,
 }: {
   href?: string;
   inline?: boolean;
+  tagline?: string;
 }) {
   return (
     <Link href={href} className={inline ? "brand brand-inline" : "brand"}>
@@ -90,7 +92,12 @@ export function Brand({
           />
         </svg>
       </span>
-      PayOFF<span className="brand-dot" aria-hidden="true">.</span>
+      <span className="brand-lockup">
+        <span className="brand-word">
+          PayOFF<span className="brand-dot" aria-hidden="true">.</span>
+        </span>
+        {tagline ? <span className="brand-tagline">{tagline}</span> : null}
+      </span>
     </Link>
   );
 }

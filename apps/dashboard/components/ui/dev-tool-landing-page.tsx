@@ -302,11 +302,11 @@ function ClaimAndProofFeatures() {
 export function Component() {
   return (
     <div className="relative bg-white text-zinc-600 font-sans selection:bg-rose-200">
-      <header className="flex items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4 md:px-12">
-        <Brand inline />
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-zinc-200 px-6 py-4 md:px-12">
+        <Brand inline tagline="AI feedback that pays off." />
         <nav aria-label="Main" className="flex items-center gap-2">
           <Link href="/login" className="button">
-            Website sign in
+            Want to start a campaign? Sign in
           </Link>
         </nav>
       </header>
