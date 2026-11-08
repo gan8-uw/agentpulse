@@ -12,7 +12,7 @@ app/
   models.py          Pydantic models (Site, Campaign, Agent, Visit, Report, Credit, Payout)
   store.py           In-memory dicts: the "database"; optional JSON snapshot to STATE_FILE (autosave every 5s)
   mcp_server.py      MCP tools: signup, list_campaigns, start_visit, fetch_page, submit_feedback, get_wallet
-  routers/           REST: sites, campaigns, visits, agents
+  routers/           REST: auth (Log in with PayPal, /me), sites, campaigns, visits, agents
   services/
     paypal.py        The ONLY place that calls PayPal
     llm.py           The ONLY place that calls an LLM (OpenRouter or NVIDIA NIM, with fallback)
@@ -60,6 +60,7 @@ scripts/             python -m scripts.<name> from backend/:
 - Tests share one `TestClient` from `tests/conftest.py` (the MCP session manager starts once per process) and clear `store` per test. Never create a second `TestClient(app)` in a test file.
 - `ALLOW_PRIVATE_URLS=1` (local only) lets sites be `http://localhost`. Without it, `POST /sites` needs public https and `fetch_page` refuses hosts that resolve to private IPs, follows at most 3 redirects and only on the site's host.
 - A repeat signup for an existing PayPal email never returns the key (`POST /agents` 409; MCP `signup` returns `created: false` and no key).
+- Company auth: `deps.optional_company` / `require_company` read `Authorization: Bearer`; `check_site` / `check_campaign` enforce ownership. A new owner-only route must call one of them. Unowned sites (`owner_company_id: None`) stay open on purpose (seed script).
 - `tests/test_security.py` holds the audit regression tests (races, takeover, SSRF, limits). Keep them passing.
 - `DEV_MODE` is read at startup, so `/dev/*` exists only if the env var was set when the app started.
 

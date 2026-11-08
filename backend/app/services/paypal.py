@@ -1,5 +1,6 @@
 """PayPal sandbox: Orders v2 (fund campaigns) and Payouts (pay agents)."""
 import time
+from urllib.parse import urlencode
 from uuid import uuid4
 
 import httpx
@@ -72,6 +73,37 @@ def approve_url(order_id: str) -> str:
     """Where the buyer approves an order (used by scripts; the JS button handles this in the dashboard)."""
     host = "www.sandbox.paypal.com" if "sandbox" in settings.paypal_base_url else "www.paypal.com"
     return f"https://{host}/checkoutnow?token={order_id}"
+
+
+# ---- Log in with PayPal (Identity API), same sandbox app as Orders and Payouts ----
+
+def login_url(state: str, redirect_uri: str) -> str:
+    """Where the company signs in. The app needs Log in with PayPal enabled and redirect_uri listed as a return URL."""
+    host = "www.sandbox.paypal.com" if "sandbox" in settings.paypal_base_url else "www.paypal.com"
+    q = urlencode({"flowEntry": "static", "client_id": settings.paypal_client_id, "response_type": "code",
+                   "scope": "openid profile email", "redirect_uri": redirect_uri, "state": state})
+    return f"https://{host}/connect?{q}"
+
+
+async def login_userinfo(code: str) -> dict:
+    """Exchange the login code for a user token, then read the profile. Returns {user_id, email, name}."""
+    async with httpx.AsyncClient(timeout=30) as c:
+        r = await c.post(f"{settings.paypal_base_url}/v1/oauth2/token",
+                         auth=(settings.paypal_client_id, settings.paypal_client_secret),
+                         data={"grant_type": "authorization_code", "code": code})
+        _raise(r)
+        token = r.json()["access_token"]
+        r = await c.get(f"{settings.paypal_base_url}/v1/identity/oauth2/userinfo",
+                        params={"schema": "paypalv1.1"}, headers={"Authorization": f"Bearer {token}"})
+        _raise(r)
+    d = r.json()
+    emails = d.get("emails") or []
+    email = d.get("email") or next((e.get("value") for e in emails if e.get("primary")), None) or \
+        (emails[0].get("value") if emails else "")
+    user_id = d.get("user_id") or d.get("payer_id") or d.get("sub") or ""
+    if not user_id:
+        raise PayPalError(502, "NO_USER_ID", "", "PayPal userinfo had no user_id", None)
+    return {"user_id": user_id, "email": (email or "").lower(), "name": d.get("name") or ""}
 
 
 async def create_order(amount_usd: float, reference: str) -> str:

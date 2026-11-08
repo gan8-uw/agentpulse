@@ -20,6 +20,23 @@ class Site(BaseModel):
     owner_email: str
     verify_token: str = Field(default_factory=_id)
     api_key: str = Field(default_factory=lambda: uuid4().hex)  # secret: signs visit logs
+    owner_company_id: str | None = None  # set when created by a signed-in company; then only it can manage the site
+
+
+class Company(BaseModel):
+    """A website owner who signed in with PayPal. paypal_user_id is PayPal's stable ID for the account."""
+    id: str = Field(default_factory=_id)
+    paypal_user_id: str
+    email: str = ""
+    name: str = ""
+    created_at: datetime = Field(default_factory=_now)
+
+
+class Session(BaseModel):
+    """Dashboard session. The key is the SHA-256 of the bearer token; the token itself is never stored."""
+    token_hash: str
+    company_id: str
+    expires_at: datetime = Field(default_factory=lambda: _now() + timedelta(days=7))
 
 
 class Campaign(BaseModel):

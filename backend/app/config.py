@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     nvidia_model_smart: str = "deepseek-ai/deepseek-v4.1-flash"  # slower (~12s), better: owner insights
     openrouter_model_smart: str = ""  # optional; empty = use openrouter_model
     llm_provider: str = "openrouter"  # primary: "openrouter" or "nim"; the other is the fallback if its key is set
+    dashboard_url: str = "http://localhost:3000"  # where PayPal login sends the company back (no trailing slash)
+    paypal_login_redirect_uri: str = ""  # optional; default <this API>/auth/paypal/callback. Must match the PayPal app
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
     state_file: str = ""  # JSON snapshot path; used only when DATABASE_URL is empty
     database_url: str = ""  # pooled Neon Postgres URL; empty = memory or STATE_FILE

@@ -1,12 +1,30 @@
 # API contract (backend <-> frontends <-> agents)
 
 Base URL: `NEXT_PUBLIC_API_URL` (local `http://localhost:8000`). JSON everywhere.
-Owner of implementation: Gautham. Consumers: Arpana (dashboard), Shamika (demo store).
+Owner of implementation: Gautham. Consumers: Shamika (dashboard, demo store).
+
+## Company sign-in (dashboard): Log in with PayPal
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| GET | `/auth/paypal/start` | | 307 to PayPal sign-in (same sandbox app as Checkout). 503 if PayPal isn't configured |
+| GET | `/auth/paypal/callback?code&state` | | Called by PayPal. 303 to `<DASHBOARD_URL>/login/callback#session=<token>`, or `#error=cancelled\|login_expired\|paypal_login_failed` |
+| GET | `/me` (Bearer) | | `{id, email, name, created_at}` of the signed-in company |
+| GET | `/me/sites` (Bearer) | | `[{id, site, campaigns: [campaign]}]`: the company's websites (no site keys), newest first |
+| POST | `/auth/logout` (Bearer) | | `{ok}`; ends the session |
+
+Bearer = header `Authorization: Bearer <session token>`. Sessions last 7 days. A bad or expired token is 401 on any
+endpoint, so the dashboard should clear it and show the signed-out state.
+
+**Ownership.** `POST /sites` with a session makes the site belong to that company, and `owner_email` becomes optional
+(it defaults to the PayPal email). For an owned site, `GET /sites/{id}`, `POST /campaigns`, the campaign PayPal
+order and capture, `/reports` and `/insights` need that company's session: 401 without one, 403 with another
+company's. Sites created without a session (seed script, before sign-in existed) stay open as before.
+`GET /campaigns` returns only campaigns the caller may manage.
 
 ## Sites and campaigns (dashboard)
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
-| POST | `/sites` | `{url, owner_email}` | `{id, url, verify_token, api_key}` (api_key shown once; site keeps it secret). `url` must be public `https://` (400 otherwise) and is stored as its origin |
+| POST | `/sites` (Bearer optional) | `{url, owner_email?}` | `{id, url, verify_token, api_key}` (api_key shown once; site keeps it secret). `url` must be public `https://` (400 otherwise) and is stored as its origin |
 | GET | `/sites/{site_id}` | | site |
 | POST | `/campaigns` | `{site_id, budget_usd, reward_usd, tasks: [str]}` | campaign (status `draft`). 422 unless $1 ≤ budget ≤ $1000, 0 < reward ≤ $1, whole cents, ≤ 10 tasks of ≤ 200 chars; 400 if reward > pool |
 | POST | `/campaigns/{id}/paypal/order` | | `{order_id}` for the PayPal JS button |
@@ -57,4 +75,5 @@ PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
 - 2026-11-06 · Gautham · `/insights` returns at once with `refreshing` and accepts `?wait=true` (additive); AI insights refresh in the background after each accepted report
 - 2026-11-06 · Gautham · MCP agent key can come from the connector URL `?key=` or `x-agent-key`; `agent_key` argument now optional
 - 2026-11-06 · Gautham · MCP `signup(name, paypal_email)` creates the end-user wallet with no agent key and returns `mcp_url`
+- 2026-11-08 · Gautham · Log in with PayPal for companies: `/auth/paypal/start`, `/auth/paypal/callback`, `/me`, `/me/sites`, `/auth/logout`; sites gain `owner_company_id`; owned sites and their campaigns need the owner's Bearer session (additive: unowned sites unchanged)
 - 2026-11-08 · Gautham · **Breaking (security):** a repeat signup no longer returns the key (`POST /agents` 409; MCP `signup` `{id, created: false, message}`). Input limits on sites, campaigns, reports (`report.schema.json`) and visit logs. `start_visit` needs an active campaign. `list_campaigns` `domain` is an exact hostname. Needs Shamika's yes before merging to `dev`

@@ -35,6 +35,12 @@ Railway builds `backend/Dockerfile` (set in `railway.json`): Python 3.11, pinned
    | `DEV_MODE` | `1` (demo backup for funding, D-017) |
    | `DATABASE_URL` | pooled Neon URL (host ends in `-pooler`) |
    | `CORS_ORIGINS` | the dashboard and store Vercel URLs, comma-separated, plus `http://localhost:3000,http://localhost:3001` |
+   | `DASHBOARD_URL` | the dashboard's Vercel URL (PayPal login sends companies back here) |
+
+   **Log in with PayPal (same sandbox app):** developer.paypal.com → Apps & Credentials → your sandbox app →
+   Features → enable **Log in with PayPal** → Advanced settings: add the return URLs
+   `https://<domain>/auth/paypal/callback` and `http://localhost:8000/auth/paypal/callback`, and tick
+   **Full name** and **Email**. Save. Until then PayPal shows `invalid_redirect_uri`.
 
 3. **Networking → Generate Domain.** Open `https://<domain>/health` and check: `paypal.configured: true`, `env: sandbox`, `llm_providers: ["nim"]`, `persistence: "postgres"`.
 4. Seed: `python -m scripts.seed --api https://<domain> --site-url <store URL> --dev`. Give Shamika `AGENTPULSE_SITE_KEY`; add `claude_connector_url` as a custom connector in Claude.
