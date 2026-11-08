@@ -1,6 +1,6 @@
 # Status board
 
-Last updated: 2026-11-06 by Shamika
+Last updated: 2026-11-07 by Shamika
 
 Rules: edit **only your own section** at the end of each session. Anyone may add to "Requests". Move finished items
 to Done with the date. Keep it short.
@@ -38,6 +38,7 @@ Done:
 
 Now:
 - [ ] Deploy to Vercel; register the deployed site against the backend; set `AGENTPULSE_SITE_KEY`. Waiting for Vercel access/project and Gautham's Railway API URL. No Vercel project or CLI login is configured locally; Vercel connection requested. Deployment steps are in `apps/demo-store/README.md`.
+- [ ] Company dashboard requested on 2026-11-07. Existing scaffold belongs to Arpana; scope confirmation pending. Registration, agent domain matching, and company auth requests are recorded below.
 
 Done:
 - 2026-11-06: styled responsive Summit Gear store with eight detailed products, local vector illustrations, shipping information, and product metadata.
@@ -67,3 +68,6 @@ Done:
 | | | | |
 | Shamika | Gautham | Provide the deployed Railway API URL. After the store has a stable Vercel URL, register it and share `AGENTPULSE_SITE_KEY` privately so hosted signed logging can be verified. | Waiting for hosted API and store URL |
 | Shamika | Gautham + Arpana | User requests PayPal login SDK. Add sandbox Log in with PayPal to the intended login surface and agree an auth/session API contract; keep server-side PayPal calls in `backend/app/services/paypal.py`. Current contract has no auth endpoints, so the store does not invent them. Reference: [PayPal login integration](https://developer.paypal.com/log-in/how-it-works/). Login placement awaits user clarification. | Requested; no auth implementation in Shamika's scope |
+| Shamika | Arpana | User requests a company dashboard separate from the ecommerce demo. Complete the existing `apps/dashboard` scaffold with website registration, campaign funding, and per-site reports/insights. Existing integration: `POST /sites`, `POST /campaigns`, PayPal order/capture, and campaign reports/insights. | Requested 2026-11-07; awaiting permission to expand this session into Arpana's folder |
+| Shamika | Gautham | Support the requested registered-website agent flow: exact normalized hostname matching for active funded campaigns (current MCP domain filter uses substring matching), then `start_visit`, logged browsing, and validated feedback/rewards. Keep unregistered/unfunded sites outside the paid flow. Agents must use MCP or sites must send signed logs; registration alone cannot detect arbitrary scrapes. | Requested 2026-11-07; backend ownership retained |
+| Shamika | Gautham + Arpana | Agree company authentication and owner-scoped site access for the separate dashboard. Current `POST /sites` accepts an owner email but the contract has no company session, owner-scoped site listing, or domain-verification endpoint. Apply the user's PayPal login SDK preference when implementing authentication. | Contract agreement needed; no new endpoints invented |
