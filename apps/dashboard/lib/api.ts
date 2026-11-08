@@ -67,5 +67,8 @@ export function websiteOrigin(value: string) {
     );
   if (!url.hostname.includes(".") && url.hostname !== "localhost")
     throw new Error("Enter a full website domain, such as example.com.");
+  // The backend accepts public https sites only (local dev may allow http://localhost).
+  if (url.protocol === "http:" && url.hostname !== "localhost")
+    throw new Error("Use the website’s https:// address.");
   return url.origin;
 }

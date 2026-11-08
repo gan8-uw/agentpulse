@@ -5,7 +5,7 @@ export default function NotFound() {
       <h1>Page not found</h1>
       <p>This page is not part of the company workspace.</p>
       <Link className="button" href="/">
-        Back to overview
+        Back to home
       </Link>
     </section>
   );

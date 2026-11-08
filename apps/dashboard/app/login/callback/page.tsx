@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setSession } from "@/lib/session";
-import { ErrorNotice, Loading, PageHeading } from "../../components/ui";
+import { Brand, ErrorNotice, Icon, Loading, PageHeading } from "../../components/ui";
 const MESSAGES: Record<string, string> = {
   cancelled: "PayPal sign-in was cancelled.",
   login_expired: "That sign-in link expired. Please try again.",
@@ -20,7 +20,7 @@ export default function LoginCallback() {
     const token = params.get("session");
     if (token && /^[A-Za-z0-9_-]{20,100}$/.test(token)) {
       setSession(token);
-      router.replace("/");
+      router.replace("/overview");
       return;
     }
     setError(
@@ -30,6 +30,11 @@ export default function LoginCallback() {
   if (!error) return <Loading />;
   return (
     <>
+      <Brand inline />
+      <Link href="/" className="back-link">
+        <Icon name="back" size={16} />
+        Back
+      </Link>
       <PageHeading
         eyebrow="COMPANY ACCESS"
         title="Sign-in did not finish"

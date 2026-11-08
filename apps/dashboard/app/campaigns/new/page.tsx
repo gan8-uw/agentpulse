@@ -5,12 +5,15 @@ import Link from "next/link";
 import { api, domain, errorMessage, money } from "@/lib/api";
 import type { Campaign } from "@/lib/types";
 import { useWorkspace } from "@/app/components/workspace";
-import { Empty, ErrorNotice, Loading, PageHeading } from "@/app/components/ui";
+import { Empty, ErrorNotice, Icon, Loading, PageHeading } from "@/app/components/ui";
 import { PayPalFunding } from "@/app/components/paypal-funding";
 function CampaignForm() {
   const params = useSearchParams();
   const workspace = useWorkspace();
   const [siteId, setSiteId] = useState(params.get("site_id") ?? "");
+  const registered = workspace.entries.filter((e) => e.site);
+  // One website: choose it for the owner.
+  const chosen = siteId || (registered.length === 1 ? registered[0].id : "");
   const [budget, setBudget] = useState("10.00");
   const [reward, setReward] = useState("0.08");
   const [tasks, setTasks] = useState("");
@@ -48,10 +51,11 @@ function CampaignForm() {
             />
           )}
           <Link
-            className="button"
+            className={campaign.status === "active" ? "button" : "button secondary"}
             href={`/campaigns/${campaign.id}?site_id=${campaign.site_id}`}
           >
-            Open campaign →
+            {campaign.status === "active" ? "Open campaign insights" : "Fund later: open campaign"}
+            <Icon name="arrow" size={16} />
           </Link>
         </section>
       </>
@@ -90,18 +94,21 @@ function CampaignForm() {
                   .filter(Boolean);
                 const amount = Number(budget);
                 const pay = Number(reward);
-                if (
-                  !siteId ||
-                  !list.length ||
-                  !Number.isFinite(amount) ||
-                  !Number.isFinite(pay) ||
-                  amount <= 0 ||
-                  pay < 0.01 ||
-                  pay > pool
-                ) {
-                  setError(
-                    "Choose a website, add a task, and set a reward of at least $0.01 that fits the reward pool.",
-                  );
+                const problem = !chosen
+                  ? "Choose a website."
+                  : !list.length
+                    ? "Add at least one task."
+                    : list.length > 10
+                      ? "Use 10 tasks or fewer."
+                      : !Number.isFinite(amount) || amount < 1 || amount > 1000
+                        ? "Set a budget between $1.00 and $1,000.00."
+                        : !Number.isFinite(pay) || pay < 0.01 || pay > 1
+                          ? "Set a reward between $0.01 and $1.00 per report."
+                          : pay > pool
+                            ? "The reward per report must fit inside the reward pool."
+                            : "";
+                if (problem) {
+                  setError(problem);
                   return;
                 }
                 locked.current = true;
@@ -110,7 +117,7 @@ function CampaignForm() {
                   const result = await api<Campaign>("/campaigns", {
                     method: "POST",
                     body: JSON.stringify({
-                      site_id: siteId,
+                      site_id: chosen,
                       budget_usd: Number(amount.toFixed(2)),
                       reward_usd: Number(pay.toFixed(2)),
                       tasks: list,
@@ -130,7 +137,7 @@ function CampaignForm() {
                 Website
                 <select
                   required
-                  value={siteId}
+                  value={chosen}
                   onChange={(e) => setSiteId(e.target.value)}
                 >
                   <option value="">Select a registered website</option>
@@ -160,7 +167,7 @@ function CampaignForm() {
                   onChange={(e) => setTasks(e.target.value)}
                 />
                 <span className="field-help">
-                  One task per line. Keep goals general; do not include customer
+                  One task per line, up to 10. Keep goals general; do not include customer
                   data or personal prompts.
                 </span>
               </label>
@@ -170,7 +177,8 @@ function CampaignForm() {
                   <input
                     required
                     type="number"
-                    min="0.02"
+                    min="1"
+                    max="1000"
                     step="0.01"
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
@@ -182,6 +190,7 @@ function CampaignForm() {
                     required
                     type="number"
                     min="0.01"
+                    max="1"
                     step="0.01"
                     value={reward}
                     onChange={(e) => setReward(e.target.value)}
@@ -190,7 +199,7 @@ function CampaignForm() {
               </div>
               {error && <ErrorNotice message={error} />}
               <button className="button" disabled={busy}>
-                {busy ? "Creating…" : "Create campaign & continue"}
+                {busy ? "Creating…" : "Create campaign and fund"}
               </button>
             </form>
           </section>

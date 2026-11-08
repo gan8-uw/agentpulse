@@ -31,6 +31,7 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
       <path d="m8 3 4 4-5 5-4-4m13 13-4-4 5-5 4 4M3 3l3 3m12 12 3 3M8 16l8-8" />
     ),
     arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+    back: <path d="M19 12H5m5-5-5 5 5 5" />,
     plus: <path d="M12 5v14M5 12h14" />,
     chart: <path d="M4 4v16h16M8 15l4-5 4 3 5-8" />,
     wallet: (
@@ -67,6 +68,30 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     >
       {paths[name] ?? paths.globe}
     </svg>
+  );
+}
+export function Brand({
+  href = "/",
+  inline = false,
+}: {
+  href?: string;
+  inline?: boolean;
+}) {
+  return (
+    <Link href={href} className={inline ? "brand brand-inline" : "brand"}>
+      <span className="brand-mark">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path
+            d="M4 15h5l3-8 5 15 3-9h4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      AgentPulse<span className="brand-dot" aria-hidden="true">.</span>
+    </Link>
   );
 }
 export function PageHeading({
@@ -111,7 +136,7 @@ export function ErrorNotice({
     <div className="notice error" role="alert">
       <span>{message}</span>
       {retry && (
-        <button className="text-button" onClick={retry}>
+        <button className="text-button" type="button" onClick={retry}>
           Try again
         </button>
       )}
@@ -131,16 +156,18 @@ export function Empty({
   children,
   href,
   action,
+  icon = "globe",
 }: {
   title: string;
   children: React.ReactNode;
   href?: string;
   action?: string;
+  icon?: string;
 }) {
   return (
     <div className="empty">
       <div className="empty-icon">
-        <Icon name="globe" size={28} />
+        <Icon name={icon} size={28} />
       </div>
       <h3>{title}</h3>
       <p>{children}</p>
@@ -156,20 +183,38 @@ export function Empty({
 export function CopyButton({
   value,
   label = "Copy",
+  prominent = false,
 }: {
   value: string;
   label?: string;
+  prominent?: boolean;
 }) {
   const [status, setStatus] = useState("");
   return (
     <span className="copy-control">
       <button
-        className="button secondary small"
+        className={prominent ? "button" : "button secondary small"}
         type="button"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
             setStatus("Copied");
+            return;
+          } catch {
+            // Some browsers block the async clipboard API. The selection fallback
+            // still copies on the same click.
+          }
+          try {
+            const area = document.createElement("textarea");
+            area.value = value;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.left = "-9999px";
+            document.body.appendChild(area);
+            area.select();
+            const ok = document.execCommand("copy");
+            area.remove();
+            setStatus(ok ? "Copied" : "Copy unavailable; select and copy the text.");
           } catch {
             setStatus("Copy unavailable; select and copy the text.");
           }

@@ -3,7 +3,6 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { api, domain, errorMessage } from "@/lib/api";
 import type { Campaign, Site } from "@/lib/types";
-import { useWorkspace } from "@/app/components/workspace";
 import {
   Badge,
   CopyButton,
@@ -19,7 +18,6 @@ export default function Website({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { remember } = useWorkspace();
   const [data, setData] = useState<{
     site: Site;
     campaigns: Campaign[];
@@ -98,12 +96,6 @@ export default function Website({
               <dd>Not verified in this prototype</dd>
             </div>
           </dl>
-          <button
-            className="button secondary small"
-            onClick={() => remember(id)}
-          >
-            Remember in this browser
-          </button>
           <p className="muted small">
             Your secret site key was shown during registration. It is not stored
             by this dashboard.

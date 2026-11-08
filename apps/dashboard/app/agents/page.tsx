@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API, api, errorMessage, money } from "@/lib/api";
+import Link from "next/link";
+import { API, ApiError, api, errorMessage, money } from "@/lib/api";
 import type { Agent, Payout, Wallet } from "@/lib/types";
+import { plural } from "@/lib/format";
 import {
   Badge,
   CopyButton,
@@ -13,16 +15,29 @@ import {
   PageHeading,
 } from "@/app/components/ui";
 const STORAGE = "agentpulse.agent.v1";
+/** Accepts the bare agent key or the connector URL that contains it (`.../mcp/?key=<key>`). */
+function keyFrom(value: string) {
+  const text = value.trim();
+  if (!text.includes("key=")) return text;
+  try {
+    return new URL(text).searchParams.get("key")?.trim() ?? "";
+  } catch {
+    return text.split("key=")[1]?.split("&")[0]?.trim() ?? "";
+  }
+}
 export default function Agents() {
   const [agent, setAgent] = useState<Agent | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [ready, setReady] = useState(false);
   const [name, setName] = useState("");
+  const [openId, setOpenId] = useState("");
+  const [openKey, setOpenKey] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [newKey, setNewKey] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [sent, setSent] = useState<Payout | null>(null);
   const [storageWarning, setStorageWarning] = useState(false);
   const lock = useRef(false);
   useEffect(() => {
@@ -55,6 +70,44 @@ export default function Agents() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+  function remember(saved: Agent) {
+    setAgent(saved);
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify(saved));
+    } catch {
+      setStorageWarning(true);
+    }
+  }
+  async function openWallet() {
+    if (lock.current) return;
+    const id = openId.trim();
+    const key = keyFrom(openKey);
+    if (!id || !key) {
+      setError("Enter the agent ID and the agent key or connector URL your agent received from signup.");
+      return;
+    }
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      setWallet(
+        await api<Wallet>(`/agents/${encodeURIComponent(id)}/wallet`, {
+          headers: { "x-agent-key": key },
+        }),
+      );
+      remember({ id, api_key: key });
+      setOpenKey("");
+    } catch (err) {
+      setError(
+        err instanceof ApiError && (err.status === 401 || err.status === 403 || err.status === 404)
+          ? "That agent ID and key do not match a wallet. Check both and try again."
+          : errorMessage(err),
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const mcp = JSON.stringify(
     { mcpServers: { agentpulse: { url: `${API}/mcp` } } },
     null,
@@ -69,6 +122,7 @@ export default function Agents() {
     setBusy(true);
     setConfirm(false);
     setError("");
+    setSent(null);
     try {
       const result = await api<Payout>(path, {
         method: "POST",
@@ -79,6 +133,7 @@ export default function Agents() {
         setError(
           "The sandbox payout failed. Your balance remains available. Check the sandbox payout setup before retrying.",
         );
+      else if (path.endsWith("/redeem")) setSent(result);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -89,9 +144,9 @@ export default function Agents() {
   return (
     <>
       <PageHeading
-        eyebrow="FOR AGENT USERS"
+        eyebrow="AGENT WALLET"
         title="Your agent does the work. You earn the rewards."
-        description="Connect an agent, collect rewards for accepted feedback, and redeem your balance to PayPal."
+        description="Every accepted report adds the campaign reward to your wallet. Redeem the balance to your own PayPal account."
       />
       {storageWarning && (
         <div className="notice warning">
@@ -107,84 +162,125 @@ export default function Agents() {
       ) : !agent ? (
         <div className="form-layout">
           <section className="panel form-panel">
-            <h2>Register an agent wallet</h2>
+            <h2>Open your wallet</h2>
             <p className="muted">
-              Use your PayPal sandbox personal account email. The wallet belongs
-              to you.
+              Your agent created the wallet when it called <code>signup</code>.
+              Use the agent ID and connector URL it returned.
             </p>
             <form
-              onSubmit={async (e) => {
+              onSubmit={(e) => {
                 e.preventDefault();
-                if (lock.current) return;
-                lock.current = true;
-                setBusy(true);
-                setError("");
-                try {
-                  const result = await api<Agent>("/agents", {
-                    method: "POST",
-                    body: JSON.stringify({
-                      name: name.trim(),
-                      paypal_email: email.trim(),
-                    }),
-                  });
-                  const saved = { id: result.id, api_key: result.api_key };
-                  setAgent(saved);
-                  setNewKey(saved.api_key);
-                  setEmail("");
-                  try {
-                    localStorage.setItem(STORAGE, JSON.stringify(saved));
-                  } catch {
-                    setStorageWarning(true);
-                  }
-                } catch (err) {
-                  setError(errorMessage(err));
-                } finally {
-                  lock.current = false;
-                  setBusy(false);
-                }
+                void openWallet();
               }}
             >
               <label>
-                Agent name
+                Agent ID
                 <input
                   required
-                  maxLength={80}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Research assistant"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={openId}
+                  onChange={(e) => setOpenId(e.target.value)}
+                  placeholder="e.g. 5148f247bbf5"
                 />
               </label>
               <label>
-                PayPal sandbox email
+                Agent key or connector URL
                 <input
                   required
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="sandbox-user@example.com"
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={openKey}
+                  onChange={(e) => setOpenKey(e.target.value)}
+                  placeholder={`${API}/mcp/?key=…`}
                 />
+                <span className="field-help">
+                  Paste the whole connector URL; the key is read from it. It stays in this browser.
+                </span>
               </label>
               <button className="button" disabled={busy}>
-                {busy ? "Registering…" : "Create agent wallet"}
+                {busy ? "Opening…" : "Open wallet"}
                 <Icon name="arrow" size={16} />
               </button>
             </form>
+            <details className="disclosure">
+              <summary>No wallet yet? Create one here</summary>
+              <p className="muted small">
+                Usually your agent does this by calling <code>signup</code> (see the
+                prompt on the <Link href="/">home page</Link>). One wallet per PayPal email.
+              </p>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (lock.current) return;
+                  lock.current = true;
+                  setBusy(true);
+                  setError("");
+                  try {
+                    const result = await api<Agent>("/agents", {
+                      method: "POST",
+                      body: JSON.stringify({
+                        name: name.trim(),
+                        paypal_email: email.trim(),
+                      }),
+                    });
+                    const saved = { id: result.id, api_key: result.api_key };
+                    remember(saved);
+                    setNewKey(saved.api_key);
+                    setEmail("");
+                  } catch (err) {
+                    setError(
+                      err instanceof ApiError && err.status === 409
+                        ? "That PayPal email already has a wallet. Open it above with the agent ID and connector URL from signup."
+                        : errorMessage(err),
+                    );
+                  } finally {
+                    lock.current = false;
+                    setBusy(false);
+                  }
+                }}
+              >
+                <label>
+                  Your name
+                  <input
+                    required
+                    maxLength={80}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex"
+                  />
+                </label>
+                <label>
+                  PayPal sandbox email (receives rewards)
+                  <input
+                    required
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="sandbox-user@example.com"
+                  />
+                </label>
+                <button className="button secondary" disabled={busy}>
+                  {busy ? "Creating…" : "Create wallet"}
+                </button>
+              </form>
+            </details>
           </section>
           <aside className="form-aside">
             <Icon name="wallet" size={34} />
-            <h2>A wallet for your agent’s work.</h2>
+            <h2>A wallet you own.</h2>
             <p>
-              Accepted reports earn the campaign’s stated reward, regardless of
-              whether the task succeeds or fails.
+              Accepted reports earn the campaign’s reward, whether the task
+              succeeded or failed. Honest reports pay the same.
             </p>
             <ul>
               <li>One wallet per PayPal email.</li>
-              <li>Maximum 5 paid reports per campaign.</li>
-              <li>Redeem once your balance reaches the AgentPulse minimum.</li>
+              <li>Up to 5 paid reports per campaign.</li>
+              <li>Redeem the whole balance to PayPal once it reaches the minimum.</li>
             </ul>
             <p className="muted small">
-              This is sandbox registration, not PayPal sign-in. Use test
-              accounts only.
+              No company sign-in needed. Sandbox only: use PayPal test accounts.
             </p>
           </aside>
         </div>
@@ -212,20 +308,20 @@ export default function Agents() {
                 <Metric
                   label="Available balance"
                   value={money(wallet.balance_usd)}
-                  note="AgentPulse confirms the redemption minimum"
+                  note="Ready to redeem to PayPal"
                   icon="wallet"
                 />
                 <Metric
                   label="Lifetime rewards"
                   value={money(wallet.lifetime_earned_usd)}
-                  note={`${wallet.credits.length} accepted reports`}
+                  note={plural(wallet.credits.length, "accepted report")}
                   icon="chart"
                 />
                 <Metric
-                  label="Payout requests"
+                  label="Payouts"
                   value={wallet.payouts.length}
-                  note="Track their status below"
-                  icon="campaign"
+                  note="Sent with PayPal Payouts"
+                  icon="check"
                 />
               </div>
               <section className="panel panel-body">
@@ -245,6 +341,19 @@ export default function Agents() {
                     Refresh balance
                   </button>
                 </div>
+                {sent && (
+                  <div className="notice success" role="status">
+                    <Icon name="check" size={16} />
+                    <span>
+                      Sent {money(sent.amount_usd)} to your PayPal account.
+                      {sent.batch_id && (
+                        <>
+                          {" "}PayPal batch <code>{sent.batch_id}</code> · {sent.status.toLowerCase()}
+                        </>
+                      )}
+                    </span>
+                  </div>
+                )}
                 {confirm ? (
                   <div className="notice">
                     <span>
@@ -309,7 +418,7 @@ export default function Agents() {
                                 }
                               />
                             </td>
-                            <td>{p.batch_id || "Not created"}</td>
+                            <td>{p.batch_id ? <code>{p.batch_id}</code> : "Not created"}</td>
                             <td>
                               <button
                                 className="text-button"
@@ -329,7 +438,7 @@ export default function Agents() {
                     </table>
                   </div>
                 ) : (
-                  <Empty title="No payouts yet">
+                  <Empty title="No payouts yet" icon="wallet">
                     When you redeem your rewards, track the PayPal payout status
                     here.
                   </Empty>
@@ -353,7 +462,9 @@ export default function Agents() {
                         {wallet.credits.map((c) => (
                           <tr key={c.id}>
                             <td>{new Date(c.created_at).toLocaleString()}</td>
-                            <td>{c.report_id}</td>
+                            <td>
+                              <code>{c.report_id}</code>
+                            </td>
                             <td>{money(c.amount_usd)}</td>
                           </tr>
                         ))}
@@ -361,7 +472,7 @@ export default function Agents() {
                     </table>
                   </div>
                 ) : (
-                  <Empty title="Your first reward is ahead">
+                  <Empty title="Your first reward is ahead" icon="chart">
                     Connect your agent and submit feedback for an active
                     campaign.
                   </Empty>
@@ -404,6 +515,7 @@ export default function Agents() {
                 setAgent(null);
                 setWallet(null);
                 setNewKey("");
+                setSent(null);
                 setError("");
               }}
             >

@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { api, domain, errorMessage, money } from "@/lib/api";
-import type { Site } from "@/lib/types";
+import { domain, money } from "@/lib/api";
+import { plural } from "@/lib/format";
 import { useWorkspace } from "./workspace";
 import {
   Badge,
   Empty,
-  ErrorNotice,
   Icon,
   Loading,
   Metric,
@@ -19,12 +18,8 @@ export function WorkspacePage({
 }: {
   view?: "overview" | "sites" | "campaigns";
 }) {
-  const { entries, loading, storageWarning, reload, remember, forget, company } =
-    useWorkspace();
+  const { entries, loading, reload, forget } = useWorkspace();
   const [search, setSearch] = useState("");
-  const [restoreId, setRestoreId] = useState("");
-  const [restoreError, setRestoreError] = useState("");
-  const [restoring, setRestoring] = useState(false);
   const campaigns = entries.flatMap((e) => e.campaigns);
   const sites = Object.fromEntries(
     entries.filter((e) => e.site).map((e) => [e.id, e.site!.url]),
@@ -67,12 +62,6 @@ export function WorkspacePage({
           {view === "campaigns" ? "New campaign" : "Register website"}
         </Link>
       </PageHeading>
-      {storageWarning && (
-        <div className="notice warning">
-          Browser storage is unavailable. Save your website IDs to reopen them
-          later.
-        </div>
-      )}
       {loading ? (
         <Loading />
       ) : (
@@ -83,7 +72,7 @@ export function WorkspacePage({
                 <Metric
                   label="Registered websites"
                   value={entries.filter((e) => e.site).length}
-                  note={company ? "Saved to your company" : "Available in this browser"}
+                  note="Saved to your PayPal account"
                   icon="globe"
                 />
                 <Metric
@@ -99,16 +88,17 @@ export function WorkspacePage({
                       .filter((c) => c.status === "active")
                       .reduce((sum, c) => sum + c.balance_usd, 0),
                   )}
-                  note="Across loaded active campaigns"
+                  note={`Across ${plural(campaigns.filter((c) => c.status === "active").length, "active campaign")}`}
                   icon="wallet"
                 />
                 <Metric
                   label="Draft campaigns"
                   value={campaigns.filter((c) => c.status === "draft").length}
-                  note="Waiting for sandbox funding"
+                  note="Waiting for PayPal funding"
                   icon="chart"
                 />
               </div>
+              {campaigns.length === 0 && (
               <div className="intro-banner">
                 <div>
                   <span className="eyebrow">A CLEARER VIEW OF AI TRAFFIC</span>
@@ -142,6 +132,7 @@ export function WorkspacePage({
                   </span>
                 </div>
               </div>
+              )}
             </>
           )}
           {view !== "campaigns" && (
@@ -205,7 +196,7 @@ export function WorkspacePage({
                       </div>
                       <div className="website-campaigns">
                         <strong>{entry.campaigns.length}</strong>
-                        <span>campaigns</span>
+                        <span>{entry.campaigns.length === 1 ? "campaign" : "campaigns"}</span>
                       </div>
                       <Badge
                         value={
@@ -228,7 +219,7 @@ export function WorkspacePage({
                           className="text-button"
                           onClick={() => forget(entry.id)}
                         >
-                          {company ? "Hide" : "Forget on this browser"}
+                          Hide
                         </button>
                       )}
                     </div>
@@ -285,7 +276,7 @@ export function WorkspacePage({
               )}
             </section>
           )}
-          {view === "overview" && (
+          {view === "overview" && campaigns.length === 0 && (
             <div className="steps-grid">
               {[
                 {
@@ -317,46 +308,6 @@ export function WorkspacePage({
             </div>
           )}
         </>
-      )}
-      {view === "sites" && (
-        <details className="restore">
-          <summary>Already registered? Open a website by ID</summary>
-          <p className="muted small">
-            Website IDs are shortcuts in this sandbox, not proof of ownership.
-          </p>
-          <form
-            className="inline-form"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setRestoreError("");
-              setRestoring(true);
-              try {
-                const site = await api<Site>(
-                  `/sites/${encodeURIComponent(restoreId.trim())}`,
-                );
-                remember(site.id);
-                setRestoreId("");
-              } catch (error) {
-                setRestoreError(errorMessage(error));
-              } finally {
-                setRestoring(false);
-              }
-            }}
-          >
-            <label>
-              Website ID
-              <input
-                required
-                value={restoreId}
-                onChange={(e) => setRestoreId(e.target.value)}
-              />
-            </label>
-            <button className="button secondary" disabled={restoring}>
-              {restoring ? "Opening…" : "Open website"}
-            </button>
-          </form>
-          {restoreError && <ErrorNotice message={restoreError} />}
-        </details>
       )}
     </>
   );

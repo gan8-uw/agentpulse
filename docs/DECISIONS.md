@@ -131,3 +131,12 @@ for the seed script. At Gautham's request, with D-019 noted, Gautham wired the d
 Shamika reviews it in the PR.
 Why: Shamika asked for PayPal login and owner-scoped access (STATUS Requests). A bearer token works across the
 Vercel and Railway domains, where third-party cookies are blocked. One PayPal app keeps setup to one place.
+
+## D-022: Dashboard landing uses Tailwind utilities
+Date: 2026-11-08 · By: Gautham · Status: Accepted
+Decision: `apps/dashboard` adds `tailwindcss` 4, `@tailwindcss/postcss`, `postcss`, `framer-motion`, and `lucide-react`.
+Tailwind theme and utilities load from `app/globals.css`. Preflight stays off. The existing dashboard CSS sits in
+`@layer base`, so workspace styles keep working and landing utilities can override them. Shared UI for that landing
+lives in `components/ui` (`@/components/ui`).
+Why: The public home page is a Tailwind component. The company workspace was already styled without Tailwind, and a
+preflight reset would restyle it.

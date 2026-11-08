@@ -2,7 +2,8 @@
 import { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { api, errorMessage, money } from "@/lib/api";
+import { api, domain, errorMessage, money } from "@/lib/api";
+import { plural } from "@/lib/format";
 import type { Campaign, Insights, Report } from "@/lib/types";
 import { useWorkspace } from "@/app/components/workspace";
 import {
@@ -15,6 +16,41 @@ import {
   PageHeading,
 } from "@/app/components/ui";
 import { PayPalFunding } from "@/app/components/paypal-funding";
+const when = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+const label = (key: string) =>
+  key.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+function show(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "Not found";
+  if (Array.isArray(value)) return value.map(show).join(", ");
+  if (typeof value === "object")
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${label(k)}: ${show(v)}`)
+      .join(" · ");
+  return String(value);
+}
+/** Readable key/value view of `data_extracted` instead of raw JSON. */
+function Extracted({ data }: { data: Record<string, unknown> }) {
+  const entries = Object.entries(data);
+  if (!entries.length) return <p className="muted">Nothing extracted.</p>;
+  return (
+    <dl className="kv">
+      {entries.map(([key, value]) => (
+        <div key={key}>
+          <dt>{label(key)}</dt>
+          <dd className={value === null || value === "" ? "muted" : undefined}>
+            {show(value)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 function CampaignView({ id }: { id: string }) {
   const params = useSearchParams();
   const workspace = useWorkspace();
@@ -29,6 +65,19 @@ function CampaignView({ id }: { id: string }) {
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   const [filter, setFilter] = useState("all");
+  const site = workspace.entries.find((e) => e.id === siteId)?.site;
+  /** Evidence links open the cited report and scroll to it. */
+  function showReport(reportId: string) {
+    setFilter("all");
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`report-${reportId}`);
+      if (el instanceof HTMLDetailsElement) {
+        el.open = true;
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.querySelector("summary")?.focus();
+      }
+    });
+  }
   useEffect(() => {
     let live = true;
     setError("");
@@ -93,10 +142,16 @@ function CampaignView({ id }: { id: string }) {
   );
   return (
     <>
+      {siteId && (
+        <Link href={`/sites/${siteId}`} className="back-link">
+          <Icon name="back" size={16} />
+          {site ? domain(site.url) : "Website"}
+        </Link>
+      )}
       <PageHeading
         eyebrow="CAMPAIGN INSIGHTS"
         title={campaign?.tasks[0] || `Campaign ${id}`}
-        description={`Campaign ${id} · Feedback from verified agent visits`}
+        description={`${site ? `${domain(site.url)} · ` : ""}Campaign ${id} · Feedback from verified agent visits`}
       >
         <button
           className="button secondary"
@@ -111,7 +166,7 @@ function CampaignView({ id }: { id: string }) {
         <Metric
           label="Accepted reports"
           value={stats.reports}
-          note={`${reports.length - stats.reports} rejected reports`}
+          note={`${plural(reports.length - stats.reports, "rejected report")}`}
           icon="agent"
         />
         <Metric
@@ -152,7 +207,7 @@ function CampaignView({ id }: { id: string }) {
             <h2>What to improve</h2>
             <Badge
               value={
-                insights.source === "llm" ? "AI insights" : "Report patterns"
+                insights.source === "llm" ? "AI insights" : "From reports"
               }
             />
           </div>
@@ -174,16 +229,19 @@ function CampaignView({ id }: { id: string }) {
                       <h3>{fix.title}</h3>
                       {fix.detail && <p>{fix.detail}</p>}
                       <span className="muted small">
-                        Mentioned in {fix.count} reports
+                        Mentioned in {plural(fix.count, "report")}
                       </span>
                       <div className="evidence">
                         {fix.evidence.map((reportId) => (
                           <a
                             key={reportId}
                             href={`#report-${reportId}`}
-                            onClick={() => setFilter("all")}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              showReport(reportId);
+                            }}
                           >
-                            Report {reportId.slice(0, 6)} ↗
+                            Report {reportId.slice(0, 6)}
                           </a>
                         ))}
                       </div>
@@ -193,6 +251,7 @@ function CampaignView({ id }: { id: string }) {
               </ol>
             ) : (
               <Empty
+                icon="chart"
                 title={
                   stats.reports
                     ? "No gaps reported yet"
@@ -258,13 +317,19 @@ function CampaignView({ id }: { id: string }) {
             {Object.entries(stats.by_goal).map(([goal, events]) => (
               <div className="goal-history" key={goal}>
                 <h3>{goal}</h3>
-                <ol>
+                <ol className="timeline">
                   {events.map((event) => (
                     <li key={event.report_id}>
-                      <Badge value={event.outcome} />
-                      <time dateTime={event.at}>
-                        {new Date(event.at).toLocaleString()}
-                      </time>
+                      <a
+                        href={`#report-${event.report_id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          showReport(event.report_id);
+                        }}
+                      >
+                        <Badge value={event.outcome} />
+                        <time dateTime={event.at}>{when(event.at)}</time>
+                      </a>
                     </li>
                   ))}
                 </ol>
@@ -306,8 +371,8 @@ function CampaignView({ id }: { id: string }) {
                   <span>
                     <strong>{report.goal}</strong>
                     <span className="table-subtitle">
-                      {new Date(report.created_at).toLocaleString()} ·{" "}
-                      {report.pages_visited.length} pages
+                      {when(report.created_at)} ·{" "}
+                      {plural(report.pages_visited.length, "page")}
                     </span>
                   </span>
                   <span className="actions">
@@ -316,8 +381,10 @@ function CampaignView({ id }: { id: string }) {
                   </span>
                 </summary>
                 <div className="report-body">
-                  {report.reason && (
-                    <p className="notice warning">{report.reason}</p>
+                  {!report.accepted && report.reason && (
+                    <p className="notice warning">
+                      Not paid: {report.reason}
+                    </p>
                   )}
                   <dl className="detail-grid">
                     <div>
@@ -336,18 +403,24 @@ function CampaignView({ id }: { id: string }) {
                     </div>
                     <div>
                       <dt>Pages visited</dt>
-                      <dd>{report.pages_visited.join(", ")}</dd>
+                      <dd>
+                        {report.pages_visited.map((page) => (
+                          <code key={page} className="path">
+                            {page}
+                          </code>
+                        ))}
+                      </dd>
                     </div>
                     <div>
                       <dt>Region</dt>
                       <dd>{report.region || "Not shared"}</dd>
                     </div>
                   </dl>
-                  <h4>Extracted information</h4>
-                  <pre>{JSON.stringify(report.data_extracted, null, 2)}</pre>
+                  <h4>What the agent found</h4>
+                  <Extracted data={report.data_extracted} />
                   <h4>Missing or unclear</h4>
                   {report.missing_or_unclear.length ? (
-                    <ul>
+                    <ul className="missing-list">
                       {report.missing_or_unclear.map((item, i) => (
                         <li key={i}>{item}</li>
                       ))}
@@ -355,13 +428,19 @@ function CampaignView({ id }: { id: string }) {
                   ) : (
                     <p>None reported.</p>
                   )}
-                  {report.notes && <p>{report.notes}</p>}
+                  {report.notes && (
+                    <>
+                      <h4>Agent notes</h4>
+                      <p>{report.notes}</p>
+                    </>
+                  )}
                 </div>
               </details>
             ))}
           </div>
         ) : (
           <Empty
+            icon="agent"
             title={
               reports.length
                 ? "No reports match this filter"
@@ -370,7 +449,9 @@ function CampaignView({ id }: { id: string }) {
           >
             {reports.length
               ? "Choose another outcome to see more feedback."
-              : "An active campaign and a connected agent are needed to begin."}
+              : campaign?.status === "draft"
+                ? "Fund the campaign above. Agents can find it once it is active."
+                : "Agents that connect through AgentPulse will report here."}
           </Empty>
         )}
       </section>

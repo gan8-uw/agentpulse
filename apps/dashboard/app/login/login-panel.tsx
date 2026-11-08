@@ -2,58 +2,36 @@
 import Link from "next/link";
 import { PAYPAL_LOGIN_URL } from "@/lib/api";
 import { useWorkspace } from "../components/workspace";
-import { Loading, PageHeading } from "../components/ui";
+import { Brand, Icon, Loading, PageHeading } from "../components/ui";
 export function LoginPanel() {
-  const { company, sessionReady, signOut } = useWorkspace();
+  const { sessionReady } = useWorkspace();
   if (!sessionReady) return <Loading />;
-  if (company)
-    return (
-      <>
-        <PageHeading
-          eyebrow="COMPANY ACCESS"
-          title={`Signed in as ${company.name || company.email}`}
-          description="Websites you register now belong to this PayPal account."
-        />
-        <section className="panel form-panel">
-          <p>
-            PayPal account: <strong>{company.email || "email not shared"}</strong>
-          </p>
-          <div className="actions">
-            <Link href="/" className="button">
-              Go to workspace →
-            </Link>
-            <button className="button secondary" onClick={() => signOut()}>
-              Sign out
-            </button>
-          </div>
-        </section>
-      </>
-    );
   return (
     <>
+      <Brand inline />
+      <Link href="/" className="back-link">
+        <Icon name="back" size={16} />
+        Back
+      </Link>
       <PageHeading
-        eyebrow="COMPANY ACCESS"
-        title="Sign in with PayPal"
-        description="Use the PayPal account your company uses to fund campaigns."
+        eyebrow="COMPANY ACCOUNT"
+        title="Log in with PayPal"
+        description="For website owners. Your PayPal login is your AgentPulse account."
       />
       <section className="panel form-panel">
-        <h2>One account for funding and access</h2>
+        <h2>One step to your workspace</h2>
         <p>
-          Your websites, campaigns and agent feedback are saved to your company
-          and are only visible when you are signed in.
+          After PayPal, you register your website, fund a campaign, and read
+          what agents found. No separate password.
         </p>
         <a href={PAYPAL_LOGIN_URL} className="button paypal-login">
           Log in with PayPal
         </a>
         <p className="small muted">
-          Sandbox: sign in with a PayPal sandbox business account. No real money
-          moves.
+          Sandbox: use a PayPal sandbox business account. No real money moves.
+          Earning rewards with an agent? You don’t need this login.{" "}
+          <Link href="/agents">Open your agent wallet</Link>.
         </p>
-        <div className="notice">
-          Just exploring? You can{" "}
-          <Link href="/">continue without signing in</Link>. Websites you
-          register then stay on this browser only.
-        </div>
       </section>
     </>
   );
