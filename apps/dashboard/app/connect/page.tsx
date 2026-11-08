@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { API } from "@/lib/api";
 import { CopyButton, Icon, PageHeading } from "../components/ui";
 export const metadata = { title: "Integration guide" };
-export default function Connect() {
+
+// Hidden 2026-11-08. Signed-in merchants do not set up MCP or agent browsing here.
+// The guide below stays in the file so it can be restored without rewriting it.
+function IntegrationGuide() {
   const mcp = JSON.stringify(
     { mcpServers: { payoff: { url: `${API}/mcp` } } },
     null,
@@ -114,4 +118,9 @@ x-agentpulse-site-key: <YOUR_SITE_KEY>
       </div>
     </>
   );
+}
+
+// The route stays so old links do not 404. The guide above is not rendered.
+export default function Connect() {
+  redirect("/");
 }

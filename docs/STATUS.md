@@ -31,6 +31,8 @@ Now:
 - [ ] Full rehearsal on the deploy, twice (PLAN M6), then record the backend shots
 
 Done:
+- 2026-11-08: Website registration no longer shows the site key or asks the merchant to save it. A successful register opens the new campaign. The key remains on `POST /sites` for signed visit logs; the demo uses the agent fetch tool
+- 2026-11-08: Merchant workspace no longer links MCP setup or the agent wallet. `/agents` and `/connect` redirect home; the old screens stay in those files, unused. Rewards stay in the agent and pay the PayPal email from signup
 - 2026-11-08: Landing setup prompt uses `https://agentpulse-api.up.railway.app/mcp`. It tells the agent to install that server, web-search on its own, match results with `list_campaigns`, then `fetch_page` and `submit_feedback`. The server does not scrape the open web
 - 2026-11-08: Dashboard demo pass (UI/UX audit, checked in Chrome against a local backend): `/agents` and `/connect` open without company sign-in; `/agents` opens an existing wallet with agent ID + connector URL (the MCP `signup` path) and shows the PayPal batch ID after redeem; landing has a labelled "Copy agent prompt" button, an "Open my wallet" link and visible feature panels; sidebar shows the company name; one sandbox label instead of four; overview hides the intro banner once a campaign exists; campaign page has a back link, evidence links that open the cited report, extracted data as a table and a fail → success timeline; campaign form preselects a single website and checks the backend limits; https-only site URLs; favicon and `app/error.tsx`. `npm run build` passes
 - 2026-11-08: Landing and PayPal sign-in show the AgentPulse name and pulse mark. Sign-in has a Back link to `/`.

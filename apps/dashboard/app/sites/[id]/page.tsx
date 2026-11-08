@@ -87,22 +87,7 @@ export default function Website({
               <dt>Website</dt>
               <dd>{data.site.url}</dd>
             </div>
-            <div>
-              <dt>Visit evidence</dt>
-              <dd>PayOFF fetch tool or signed server logs</dd>
-            </div>
-            <div>
-              <dt>Domain ownership</dt>
-              <dd>Not verified in this prototype</dd>
-            </div>
           </dl>
-          <p className="muted small">
-            Your secret site key was shown during registration. It is not stored
-            by this dashboard.
-          </p>
-          <Link className="text-link" href="/connect">
-            View integration instructions →
-          </Link>
         </div>
       </section>
       <section className="panel">

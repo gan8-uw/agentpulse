@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { API, ApiError, api, errorMessage, money } from "@/lib/api";
 import type { Agent, Payout, Wallet } from "@/lib/types";
 import { plural } from "@/lib/format";
@@ -25,7 +26,10 @@ function keyFrom(value: string) {
     return text.split("key=")[1]?.split("&")[0]?.trim() ?? "";
   }
 }
-export default function Agents() {
+// Hidden 2026-11-08. End users do not open a wallet in this dashboard. The agent
+// calls signup and redeem, and PayPal sends the money to that email. This screen
+// stays in the file so it can be restored without rewriting it.
+function AgentWalletScreen() {
   const [agent, setAgent] = useState<Agent | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [ready, setReady] = useState(false);
@@ -526,4 +530,9 @@ export default function Agents() {
       )}
     </>
   );
+}
+
+// The route stays so old links do not 404. The wallet screen above is not rendered.
+export default function Agents() {
+  redirect("/");
 }

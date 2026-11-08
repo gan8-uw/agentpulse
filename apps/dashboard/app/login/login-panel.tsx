@@ -29,8 +29,8 @@ export function LoginPanel() {
         </a>
         <p className="small muted">
           Sandbox: use a PayPal sandbox business account. No real money moves.
-          Earning rewards with an agent? You don’t need this login.{" "}
-          <Link href="/agents">Open your agent wallet</Link>.
+          This login is only for website owners. Rewards go to the PayPal email
+          the agent signed up with.
         </p>
       </section>
     </>
