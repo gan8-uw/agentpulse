@@ -451,7 +451,7 @@ function CampaignView({ id }: { id: string }) {
               ? "Choose another outcome to see more feedback."
               : campaign?.status === "draft"
                 ? "Fund the campaign above. Agents can find it once it is active."
-                : "Agents that connect through AgentPulse will report here."}
+                : "Agents that connect through PayOFF will report here."}
           </Empty>
         )}
       </section>

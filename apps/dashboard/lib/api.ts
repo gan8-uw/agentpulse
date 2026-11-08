@@ -43,7 +43,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 export const errorMessage = (error: unknown) =>
   error instanceof ApiError
     ? error.message
-    : "Unable to reach AgentPulse. Check the connection and try again.";
+    : "Unable to reach PayOFF. Check the connection and try again.";
 export const money = (value: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     value,

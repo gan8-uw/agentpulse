@@ -2,8 +2,8 @@ import "./globals.css";
 import { Shell } from "./components/shell";
 export const metadata = {
   title: {
-    default: "AgentPulse | Company workspace",
-    template: "%s | AgentPulse",
+    default: "PayOFF | AI feedback that pays off",
+    template: "%s | PayOFF",
   },
   description:
     "Register your website, fund agent feedback, and discover what to improve.",

@@ -89,7 +89,7 @@ export default function Website({
             </div>
             <div>
               <dt>Visit evidence</dt>
-              <dd>AgentPulse fetch tool or signed server logs</dd>
+              <dd>PayOFF fetch tool or signed server logs</dd>
             </div>
             <div>
               <dt>Domain ownership</dt>

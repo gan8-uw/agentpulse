@@ -16,7 +16,7 @@ export function LoginPanel() {
       <PageHeading
         eyebrow="COMPANY ACCOUNT"
         title="Log in with PayPal"
-        description="For website owners. Your PayPal login is your AgentPulse account."
+        description="For website owners. Your PayPal login is your PayOFF account."
       />
       <section className="panel form-panel">
         <h2>One step to your workspace</h2>

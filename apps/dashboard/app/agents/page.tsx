@@ -109,7 +109,7 @@ export default function Agents() {
     }
   }
   const mcp = JSON.stringify(
-    { mcpServers: { agentpulse: { url: `${API}/mcp` } } },
+    { mcpServers: { payoff: { url: `${API}/mcp` } } },
     null,
     2,
   );
