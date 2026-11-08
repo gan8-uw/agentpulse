@@ -7,6 +7,7 @@ export type Product = {
   color: string;
   material: string;
   specs: Record<string, string>;
+  image?: string;
 };
 
 export const formatPrice = (price: number) => `$${price.toFixed(2)}`;
@@ -28,6 +29,7 @@ export const products: Product[] = [
       Drop: "6 mm",
       "Weather protection": "Breathable; not waterproof",
     },
+    image: "/products/trail-runner.jpg",
   },
   {
     id: "daypack-20",
@@ -45,6 +47,7 @@ export const products: Product[] = [
       Fit: "Adjustable shoulder and sternum straps",
       "Weather protection": "Water-resistant; not waterproof",
     },
+    image: "/products/daypack-20.jpg",
   },
   {
     id: "bottle-750",
@@ -62,6 +65,7 @@ export const products: Product[] = [
       Insulation: "24 hours cold / 12 hours hot",
       Care: "Hand wash; not microwave safe",
     },
+    image: "/products/bottle-750.jpg",
   },
   {
     id: "ridge-shell",
@@ -79,6 +83,7 @@ export const products: Product[] = [
       Breathability: "10,000 g/m²/24h",
       Fit: "Regular; room for a light midlayer",
     },
+    image: "/products/stormguard-jacket.jpg",
   },
   {
     id: "trek-poles",
@@ -96,6 +101,7 @@ export const products: Product[] = [
       Includes: "Two poles, rubber tips, and trekking baskets",
       Locks: "External lever locks",
     },
+    image: "/products/trekking-poles.jpg",
   },
   {
     id: "trail-cap",
@@ -148,3 +154,7 @@ export const products: Product[] = [
     },
   },
 ];
+
+export function getProduct(id: string): Product | undefined {
+  return products.find((product) => product.id === id);
+}

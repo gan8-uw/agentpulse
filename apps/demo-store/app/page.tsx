@@ -1,5 +1,8 @@
+import Image from "next/image";
+import Link from "next/link";
 import { formatPrice, products } from "@/lib/products";
 import { ProductArt } from "./components/product-art";
+import ProductActions from "@/components/ProductActions";
 
 export default function Home() {
   return (
@@ -90,23 +93,40 @@ export default function Home() {
         </div>
         <div className="product-grid">
           {products.map((p, index) => (
-            <a className="product-card" href={`/products/${p.id}`} key={p.id}>
-              <div className="product-image">
-                <span className="product-number">
-                  0{index + 1} / SUMMIT ESSENTIALS
-                </span>
-                <ProductArt id={p.id} />
-                <span className="product-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </div>
+            <article className="product-card" key={p.id}>
+              <Link href={`/products/${p.id}`}>
+                <div className="product-image">
+                  <span className="product-number">
+                    0{index + 1} / SUMMIT ESSENTIALS
+                  </span>
+                  {p.image ? (
+                    <div className="product-image-container">
+                      <Image
+                        src={p.image}
+                        alt={p.name}
+                        width={500}
+                        height={500}
+                        className="product-photo"
+                      />
+                    </div>
+                  ) : (
+                    <ProductArt id={p.id} />
+                  )}
+                  <span className="product-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </div>
+              </Link>
               <div className="product-category">{p.category}</div>
               <div className="product-heading">
-                <h3>{p.name}</h3>
+                <h3>
+                  <Link href={`/products/${p.id}`}>{p.name}</Link>
+                </h3>
                 <span>{formatPrice(p.price)}</span>
               </div>
               <p className="product-color">{p.color}</p>
-            </a>
+              <ProductActions product={p} />
+            </article>
           ))}
         </div>
       </section>

@@ -1,6 +1,9 @@
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatPrice, products } from "@/lib/products";
 import { ProductArt } from "@/app/components/product-art";
+import ProductActions from "@/components/ProductActions";
 
 export async function generateMetadata({
   params,
@@ -34,6 +37,7 @@ export default async function ProductPage({
             category: p.category,
             color: p.color,
             material: p.material,
+            image: p.image,
             brand: { "@type": "Brand", name: "Summit Gear" },
             offers: {
               "@type": "Offer",
@@ -49,13 +53,25 @@ export default async function ProductPage({
       />
       <div className="container product-page">
         <nav className="breadcrumb" aria-label="Breadcrumb">
-          <a href="/#gear">All gear</a>
+          <Link href="/#gear">All gear</Link>
           <span aria-hidden="true">/</span>
           <span>{p.name}</span>
         </nav>
         <div className="product-detail">
           <div className="detail-art">
-            <ProductArt id={p.id} />
+            {p.image ? (
+              <div className="product-detail-image">
+                <Image
+                  src={p.image}
+                  alt={p.name}
+                  width={700}
+                  height={700}
+                  className="product-photo"
+                />
+              </div>
+            ) : (
+              <ProductArt id={p.id} />
+            )}
             <span>SUMMIT GEAR / {p.category.toUpperCase()}</span>
           </div>
           <div className="detail-copy">
@@ -65,6 +81,7 @@ export default async function ProductPage({
               {formatPrice(p.price)} <span>USD</span>
             </p>
             <p className="detail-description">{p.blurb}</p>
+            <ProductActions product={p} />
             <dl className="specs">
               <div>
                 <dt>Color</dt>
@@ -92,11 +109,11 @@ export default async function ProductPage({
                   ? "This item qualifies for free US shipping."
                   : "US shipping is $5.95. Free on orders over $50."}
               </p>
-              <a href="/shipping">Shipping details</a>
+              <Link href="/shipping">Shipping details</Link>
               {process.env.DEMO_FIXED === "1" && (
                 <>
                   {" "}
-                  · <a href="/returns">Returns policy</a>
+                  · <Link href="/returns">Returns policy</Link>
                 </>
               )}
             </div>
@@ -105,9 +122,9 @@ export default async function ProductPage({
             </p>
           </div>
         </div>
-        <a className="text-link back-link" href="/#gear">
+        <Link className="text-link back-link" href="/#gear">
           ← Explore all gear
-        </a>
+        </Link>
       </div>
     </>
   );
