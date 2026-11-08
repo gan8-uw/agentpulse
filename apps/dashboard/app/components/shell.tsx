@@ -1,53 +1,116 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Icon } from "./ui";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { Brand, Icon, Loading } from "./ui";
 import { WorkspaceProvider, useWorkspace } from "./workspace";
 const nav = [
-  { href: "/", label: "Overview", icon: "overview" },
+  { href: "/overview", label: "Overview", icon: "overview" },
   { href: "/sites", label: "Websites", icon: "globe" },
   { href: "/campaigns", label: "Campaigns", icon: "campaign" },
   { href: "/agents", label: "Agent wallet", icon: "wallet" },
   { href: "/connect", label: "Integration guide", icon: "connect" },
 ];
+// End users open their wallet without a company account (they have no PayPal company login).
+const PUBLIC_ROUTES = ["/agents", "/connect"];
+const isPublic = (path: string) =>
+  PUBLIC_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const current = nav.find((item) =>
-    item.href === "/" ? path === "/" : path.startsWith(item.href),
-  );
+  if (path === "/") return <>{children}</>;
   return (
     <WorkspaceProvider>
+      <AuthGate>{children}</AuthGate>
+    </WorkspaceProvider>
+  );
+}
+
+function AuthGate({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const router = useRouter();
+  const { company, sessionReady } = useWorkspace();
+  const signingIn = path === "/login" || path.startsWith("/login/");
+  const open = isPublic(path);
+  useEffect(() => {
+    if (!sessionReady) return;
+    if (!company && !signingIn && !open) router.replace("/login");
+    if (company && path === "/login") router.replace("/overview");
+  }, [sessionReady, company, signingIn, open, path, router]);
+  if (sessionReady && !company && open) return <PublicFrame>{children}</PublicFrame>;
+  if (!sessionReady || (!company && !signingIn) || (company && path === "/login")) {
+    return (
+      <div className="auth-screen">
+        <main id="main">
+          <Loading />
+        </main>
+      </div>
+    );
+  }
+  if (!company) {
+    return (
+      <div className="auth-screen">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <main id="main">{children}</main>
+      </div>
+    );
+  }
+  return <AppFrame>{children}</AppFrame>;
+}
+
+function PublicFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="public-header">
+        <Brand inline />
+        <nav aria-label="Public navigation" className="actions">
+          <Link href="/" className="text-link">
+            Home
+          </Link>
+          <Link href="/login" className="button secondary small">
+            Website sign in
+          </Link>
+        </nav>
+      </header>
+      <main id="main" className="main-content public-main">
+        {children}
+      </main>
+      <footer className="app-footer public-footer">
+        AgentPulse
+        <span>All payments use PayPal sandbox. No real money moves.</span>
+      </footer>
+    </>
+  );
+}
+
+function AppFrame({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const { company } = useWorkspace();
+  const current = nav.find((item) => path.startsWith(item.href));
+  const companyName = company?.name || company?.email || "Company workspace";
+  return (
+    <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <div className="app-shell">
         <aside className="sidebar">
-          <Link className="brand" href="/">
-            <span className="brand-mark">
-              <svg viewBox="0 0 28 28" aria-hidden="true">
-                <path
-                  d="M4 15h5l3-8 5 15 3-9h4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            AgentPulse<span className="brand-dot">.</span>
-          </Link>
+          <Brand href="/overview" />
           <div className="workspace-label">
-            <span className="workspace-avatar">AP</span>
+            <span className="workspace-avatar">{initials(companyName)}</span>
             <div>
-              <strong>Company workspace</strong>
-              <span>Sandbox environment</span>
+              <strong>{companyName}</strong>
+              <span>Signed in with PayPal</span>
             </div>
           </div>
           <p className="nav-label">WORKSPACE</p>
           <nav aria-label="Main navigation">
             {nav.map((item) => {
-              const active =
-                item.href === "/" ? path === "/" : path.startsWith(item.href);
+              const active = path.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
@@ -86,14 +149,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <strong>{current?.label ?? "Company access"}</strong>
             </span>
             <div className="actions">
-              <span className="environment">
+              <span className="environment" title="PayPal sandbox: no real money moves">
                 <span />
-                Sandbox
+                PayPal sandbox
               </span>
               <AccountLink />
             </div>
           </header>
-          <SandboxNotice />
           <main id="main" className="main-content">
             {children}
           </main>
@@ -103,27 +165,30 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </footer>
         </div>
       </div>
-    </WorkspaceProvider>
+    </>
   );
 }
 
-function AccountLink() {
-  const { company, sessionReady } = useWorkspace();
-  if (!sessionReady) return null;
-  return (
-    <Link className="topbar-login" href="/login">
-      {company ? company.email || company.name || "Account" : "Log in with PayPal"}
-    </Link>
-  );
+function initials(name: string) {
+  const parts = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
+  return (parts.slice(0, 2).map((p) => p[0]).join("") || "AP").toUpperCase();
 }
-function SandboxNotice() {
-  const { company, sessionReady } = useWorkspace();
-  if (!sessionReady) return null;
+
+function AccountLink() {
+  const { company, signOut } = useWorkspace();
+  if (!company) return null;
   return (
-    <div className="sandbox-notice">
-      {company
-        ? "Sandbox workspace — signed in with PayPal. Your websites are saved to your company."
-        : "Sandbox workspace — not signed in, so websites are remembered on this browser only."}
-    </div>
+    <span className="topbar-account">
+      <span className="topbar-login">
+        {company.email || company.name || "Account"}
+      </span>
+      <button
+        className="button secondary small"
+        type="button"
+        onClick={() => signOut()}
+      >
+        Sign out
+      </button>
+    </span>
   );
 }

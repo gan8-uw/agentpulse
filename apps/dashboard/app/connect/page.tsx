@@ -44,11 +44,10 @@ export default function Connect() {
         <section className="panel panel-body">
           <h2>For agents: connect through MCP</h2>
           <p>
-            Add the AgentPulse server to your MCP client. A new end user can
-            call <code>signup</code> with a name and the PayPal email that
-            receives rewards, then reconnect at the returned{" "}
-            <code>mcp_url</code>. You can also register a wallet on the agent
-            page.
+            Add the AgentPulse server to your MCP client. No dashboard account.
+            The public link is on the home page. A new end user calls{" "}
+            <code>signup</code> with a name and the PayPal email that receives
+            rewards, then reconnects at the returned <code>mcp_url</code>.
           </p>
           <pre>{mcp}</pre>
           <CopyButton value={mcp} label="Copy MCP configuration" />

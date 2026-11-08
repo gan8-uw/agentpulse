@@ -13,7 +13,6 @@ import {
 export default function RegisterWebsite() {
   const { remember, entries, company } = useWorkspace();
   const [url, setUrl] = useState("");
-  const [email, setEmail] = useState("");
   const [site, setSite] = useState<RegisteredSite | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -119,13 +118,9 @@ export default function RegisterWebsite() {
               try {
                 const result = await api<RegisteredSite>("/sites", {
                   method: "POST",
-                  body: JSON.stringify({
-                    url: origin,
-                    owner_email: email.trim(),
-                  }),
+                  body: JSON.stringify({ url: origin }),
                 });
                 setSite(result);
-                setEmail("");
                 remember(result.id);
               } catch (err) {
                 setError(errorMessage(err));
@@ -149,29 +144,10 @@ export default function RegisterWebsite() {
                 omitted.
               </span>
             </label>
-            {company ? (
-              <p className="field-help">
-                Owner: <strong>{company.email || company.name}</strong> (your
-                PayPal sign-in). Only your company can manage this website.
-              </p>
-            ) : (
-            <label>
-              Owner email
-              <input
-                required
-                type="email"
-                autoComplete="email"
-                placeholder="you@your-company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <span className="field-help">
-                Use a sandbox contact. Email does not verify website ownership.{" "}
-                <a href="/login">Sign in with PayPal</a> to keep websites on
-                your company account.
-              </span>
-            </label>
-            )}
+            <p className="field-help">
+              Owner: <strong>{company?.email || company?.name || "your PayPal account"}</strong>.
+              This website is saved to that account.
+            </p>
             {error && <ErrorNotice message={error} />}
             <button className="button" disabled={busy}>
               {busy ? "Registering…" : "Register website"}

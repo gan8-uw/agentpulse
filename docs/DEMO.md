@@ -31,5 +31,5 @@ For the re-run after `DEMO_FIXED=1`, send the same prompt again in a new chat; i
 | 1:20 | Report accepted, wallet +$0.08 | Rewards build up in a wallet the user owns |
 | 1:40 | Dashboard insights: "No returns policy" ranked #1 | LLM turns reports into ranked fixes |
 | 2:00 | Set `DEMO_FIXED=1` and redeploy the store (restart locally); agent starts a new visit and re-runs, outcome fail to success | Feedback that changes the site |
-| 2:20 | Redeem wallet to PayPal; show payout batch ID | PayPal Payouts closes the loop |
+| 2:20 | Dashboard `/agents` (no company login): open the wallet with the agent ID and connector URL, redeem to PayPal; show payout batch ID | PayPal Payouts closes the loop |
 | 2:40 | Architecture slide + trust checks | Proof of visit, sybil caps, same pay for every outcome |
