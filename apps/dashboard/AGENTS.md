@@ -1,6 +1,6 @@
 # apps/dashboard/AGENTS.md
 
-Owner: Arpana · Last updated: 2026-11-06 by Gautham
+Owner: Shamika · Last updated: 2026-11-07 by Shamika
 Read the root `AGENTS.md` first.
 
 ## What this app is
@@ -13,10 +13,17 @@ The AgentPulse web platform for two audiences:
 
 ```
 lib/api.ts                 fetch wrapper using NEXT_PUBLIC_API_URL; use it for every backend call
-app/page.tsx               Landing
-app/campaigns/new/         Site signup, then campaign form, then PayPal button
-app/campaigns/[id]/        Stats, ranked fixes, reports feed
+lib/types.ts               Types for the existing backend contract
+app/components/            Shell, browser workspace, shared UI, PayPal Checkout
+app/globals.css            Responsive company dashboard styles
+app/page.tsx               Overview for websites remembered in this browser
+app/sites/                 Website list, registration, and per-site campaigns
+app/campaigns/             Campaign list
+app/campaigns/new/         Campaign form, then PayPal button
+app/campaigns/[id]/        Stats, ranked fixes, goal history, reports feed
 app/agents/                Register, agent key + MCP config, wallet, Redeem
+app/connect/               MCP and signed-log integration guide
+app/login/                 Honest unavailable state until company auth exists
 ```
 
 ## Rules
@@ -31,6 +38,10 @@ app/agents/                Register, agent key + MCP config, wallet, Redeem
 - MCP config snippet to show: `{ "mcpServers": { "agentpulse": { "url": "<API_URL>/mcp" } } }`, plus the agent key.
 - Show money as `$0.08` (2 decimals). Show report `outcome` as a coloured badge (success, partial, fail).
 - Accessibility: WCAG AA contrast, labelled inputs, keyboard-usable buttons. Readable at 1280px wide.
+- Company sign-in and domain verification have no backend contract yet. Never present browser storage as authentication or simulate successful PayPal login.
+- The browser workspace stores only site IDs. Keep site keys in registration page memory only. Fetch campaigns with `site_id`; do not enumerate all companies through the unfiltered listing.
+- Registration normalizes website URLs to an HTTP(S) origin and rejects embedded credentials. Backend validation and exact domain matching remain Gautham's responsibility.
+- Keep loading, unavailable-backend, missing-site, empty-report, and missing-PayPal-configuration states usable. Do not fabricate report counts or insights.
 
 ## Env
 

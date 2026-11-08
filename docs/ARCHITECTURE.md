@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-11-06 by Shamika
+Last updated: 2026-11-07 by Shamika
 
 ## Components
 
@@ -15,7 +15,7 @@ Last updated: 2026-11-06 by Shamika
 | Judge service | `backend/app/services/judge.py` | LLM scores each report 0 to 1 against logged page text; below 0.5 rejected; fails open | LLM service |
 | Prompts | `backend/app/services/prompts.py` | Every LLM prompt | n/a |
 | Demo store | `apps/demo-store/` | Eight-product server-rendered catalog with Product JSON-LD; `DEMO_FIXED=1` enables the policy; `middleware.ts` signs visit logs and forwards optional country, never IP | Backend `/visits/log` |
-| Dashboard | `apps/dashboard/` | Owner and agent UI, PayPal JS button | Backend REST |
+| Dashboard | `apps/dashboard/` | Company website registration, campaign funding, reports/insights, agent wallet; PayPal Checkout button | Backend REST through `lib/api.ts` |
 
 ## Data model (`backend/app/models.py`, in-memory in `backend/app/store.py`)
 
@@ -34,6 +34,11 @@ Last updated: 2026-11-06 by Shamika
 **Fund a campaign:** dashboard `POST /sites`, then `POST /campaigns`. The PayPal button calls
 `POST /campaigns/{id}/paypal/order`; on approval, `POST /campaigns/{id}/paypal/capture` sets the campaign to `active`
 with balance = budget × 0.8.
+
+The dashboard keeps website IDs in this browser and loads each site's campaigns separately. Registration shows the
+site key once without persisting it. Company sign-in and domain verification are unavailable pending backend contract
+support; the UI labels access as an unauthenticated sandbox. The agent wallet stores its agent ID/key locally under
+the existing demo rule and sends `x-agent-key` on wallet, redemption, and payout-refresh requests.
 
 **Visit and report:** agent `start_visit` returns a token. The agent browses through `fetch_page` (the server fetches and
 logs the page) or directly with header `x-agentpulse-visit`, in which case the store middleware posts `/visits/log`

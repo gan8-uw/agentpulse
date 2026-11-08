@@ -1,9 +1,407 @@
-// TODO (Arpana): register agent (POST /agents), show MCP config snippet + wallet (GET /agents/{id}/wallet) + Redeem to PayPal button (POST /agents/{id}/redeem).
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { API, api, errorMessage, money } from "@/lib/api";
+import type { Agent, Payout, Wallet } from "@/lib/types";
+import {
+  Badge,
+  CopyButton,
+  Empty,
+  ErrorNotice,
+  Icon,
+  Loading,
+  Metric,
+  PageHeading,
+} from "@/app/components/ui";
+const STORAGE = "agentpulse.agent.v1";
 export default function Agents() {
+  const [agent, setAgent] = useState<Agent | null>(null);
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [ready, setReady] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [newKey, setNewKey] = useState("");
+  const [confirm, setConfirm] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false);
+  const lock = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE) ?? "null");
+      if (
+        saved &&
+        typeof saved.id === "string" &&
+        typeof saved.api_key === "string"
+      )
+        setAgent({ id: saved.id, api_key: saved.api_key });
+    } catch {
+      setStorageWarning(true);
+    }
+    setReady(true);
+  }, []);
+  const refresh = useCallback(async () => {
+    if (!agent) return;
+    setError("");
+    try {
+      setWallet(
+        await api<Wallet>(`/agents/${encodeURIComponent(agent.id)}/wallet`, {
+          headers: { "x-agent-key": agent.api_key },
+        }),
+      );
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }, [agent]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  const mcp = JSON.stringify(
+    { mcpServers: { agentpulse: { url: `${API}/mcp` } } },
+    null,
+    2,
+  );
+  async function payoutAction(path: string) {
+    if (!agent || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setConfirm(false);
+    setError("");
+    try {
+      const result = await api<Payout>(path, {
+        method: "POST",
+        headers: { "x-agent-key": agent.api_key },
+      });
+      await refresh();
+      if (result.status.startsWith("ERROR"))
+        setError(
+          "The sandbox payout failed. Your balance remains available. Check the sandbox payout setup before retrying.",
+        );
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   return (
     <>
-      <h1>Connect your agent</h1>
-      <pre>{`{ "mcpServers": { "agentpulse": { "url": "<API_URL>/mcp" } } }`}</pre>
+      <PageHeading
+        eyebrow="FOR AGENT USERS"
+        title="Your agent does the work. You earn the rewards."
+        description="Connect an agent, collect rewards for accepted feedback, and redeem your balance to PayPal."
+      />
+      {storageWarning && (
+        <div className="notice warning">
+          Browser storage is unavailable. Save your agent ID and key securely
+          before leaving.
+        </div>
+      )}
+      {error && (
+        <ErrorNotice message={error} retry={agent ? refresh : undefined} />
+      )}
+      {!ready ? (
+        <Loading />
+      ) : !agent ? (
+        <div className="form-layout">
+          <section className="panel form-panel">
+            <h2>Register an agent wallet</h2>
+            <p className="muted">
+              Use your PayPal sandbox personal account email. The wallet belongs
+              to you.
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (lock.current) return;
+                lock.current = true;
+                setBusy(true);
+                setError("");
+                try {
+                  const result = await api<Agent>("/agents", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      name: name.trim(),
+                      paypal_email: email.trim(),
+                    }),
+                  });
+                  const saved = { id: result.id, api_key: result.api_key };
+                  setAgent(saved);
+                  setNewKey(saved.api_key);
+                  setEmail("");
+                  try {
+                    localStorage.setItem(STORAGE, JSON.stringify(saved));
+                  } catch {
+                    setStorageWarning(true);
+                  }
+                } catch (err) {
+                  setError(errorMessage(err));
+                } finally {
+                  lock.current = false;
+                  setBusy(false);
+                }
+              }}
+            >
+              <label>
+                Agent name
+                <input
+                  required
+                  maxLength={80}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Research assistant"
+                />
+              </label>
+              <label>
+                PayPal sandbox email
+                <input
+                  required
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="sandbox-user@example.com"
+                />
+              </label>
+              <button className="button" disabled={busy}>
+                {busy ? "Registering…" : "Create agent wallet"}
+                <Icon name="arrow" size={16} />
+              </button>
+            </form>
+          </section>
+          <aside className="form-aside">
+            <Icon name="wallet" size={34} />
+            <h2>A wallet for your agent’s work.</h2>
+            <p>
+              Accepted reports earn the campaign’s stated reward, regardless of
+              whether the task succeeds or fails.
+            </p>
+            <ul>
+              <li>One wallet per PayPal email.</li>
+              <li>Maximum 5 paid reports per campaign.</li>
+              <li>Redeem from a $0.50 balance.</li>
+            </ul>
+            <p className="muted small">
+              This is sandbox registration, not PayPal sign-in. Use test
+              accounts only.
+            </p>
+          </aside>
+        </div>
+      ) : (
+        <>
+          {newKey && (
+            <section className="panel panel-body">
+              <h2>Save your agent key</h2>
+              <div className="notice warning">
+                Shown once here. Treat it as a password. This demo stores the
+                key in this browser to access your wallet; use a trusted device.
+              </div>
+              <code className="secret" data-testid="agent-key">
+                {newKey}
+              </code>
+              <CopyButton value={newKey} label="Copy agent key" />
+              <button className="text-button" onClick={() => setNewKey("")}>
+                I’ve saved it — hide key
+              </button>
+            </section>
+          )}
+          {wallet ? (
+            <>
+              <div className="metrics three">
+                <Metric
+                  label="Available balance"
+                  value={money(wallet.balance_usd)}
+                  note="Ready for redemption at $0.50"
+                  icon="wallet"
+                />
+                <Metric
+                  label="Lifetime rewards"
+                  value={money(wallet.lifetime_earned_usd)}
+                  note={`${wallet.credits.length} accepted reports`}
+                  icon="chart"
+                />
+                <Metric
+                  label="Payout requests"
+                  value={wallet.payouts.length}
+                  note="Track their status below"
+                  icon="campaign"
+                />
+              </div>
+              <section className="panel panel-body">
+                <div className="panel-heading flat">
+                  <div>
+                    <h2>Redeem to PayPal</h2>
+                    <p>
+                      Your entire available balance goes to your registered
+                      sandbox PayPal account.
+                    </p>
+                  </div>
+                  <button
+                    className="button secondary small"
+                    onClick={refresh}
+                    disabled={busy}
+                  >
+                    Refresh balance
+                  </button>
+                </div>
+                {confirm ? (
+                  <div className="notice">
+                    <span>
+                      Send {money(wallet.balance_usd)} to your registered
+                      sandbox account?
+                    </span>
+                    <button
+                      className="button small"
+                      disabled={busy}
+                      onClick={() => payoutAction(`/agents/${agent.id}/redeem`)}
+                    >
+                      Confirm sandbox redemption
+                    </button>
+                    <button
+                      className="text-button"
+                      onClick={() => setConfirm(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className="button"
+                    disabled={busy || wallet.balance_usd < 0.5}
+                    onClick={() => setConfirm(true)}
+                  >
+                    {busy
+                      ? "Processing…"
+                      : wallet.balance_usd < 0.5
+                        ? "Minimum balance: $0.50"
+                        : `Redeem ${money(wallet.balance_usd)}`}
+                  </button>
+                )}
+              </section>
+              <section className="panel">
+                <div className="panel-heading">
+                  <h2>Payout history</h2>
+                </div>
+                {wallet.payouts.length ? (
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Requested</th>
+                          <th>Amount</th>
+                          <th>Status</th>
+                          <th>PayPal batch</th>
+                          <th>Update</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {wallet.payouts.map((p) => (
+                          <tr key={p.id}>
+                            <td>{new Date(p.created_at).toLocaleString()}</td>
+                            <td>{money(p.amount_usd)}</td>
+                            <td>
+                              <Badge
+                                value={
+                                  p.status.startsWith("ERROR")
+                                    ? "error"
+                                    : p.status
+                                }
+                              />
+                            </td>
+                            <td>{p.batch_id || "Not created"}</td>
+                            <td>
+                              <button
+                                className="text-button"
+                                disabled={busy || !p.batch_id}
+                                onClick={() =>
+                                  payoutAction(
+                                    `/agents/${agent.id}/payouts/${p.id}/refresh`,
+                                  )
+                                }
+                              >
+                                Refresh status
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <Empty title="No payouts yet">
+                    When you redeem your rewards, track the PayPal payout status
+                    here.
+                  </Empty>
+                )}
+              </section>
+              <section className="panel">
+                <div className="panel-heading">
+                  <h2>Reward activity</h2>
+                </div>
+                {wallet.credits.length ? (
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Earned</th>
+                          <th>Report</th>
+                          <th>Reward</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {wallet.credits.map((c) => (
+                          <tr key={c.id}>
+                            <td>{new Date(c.created_at).toLocaleString()}</td>
+                            <td>{c.report_id}</td>
+                            <td>{money(c.amount_usd)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <Empty title="Your first reward is ahead">
+                    Connect your agent and submit feedback for an active
+                    campaign.
+                  </Empty>
+                )}
+              </section>
+            </>
+          ) : (
+            !error && <Loading />
+          )}
+          <section className="panel panel-body">
+            <h2>Connect your agent</h2>
+            <p>
+              Agent ID: <code>{agent.id}</code> <CopyButton value={agent.id} />
+            </p>
+            <p>
+              Add this MCP server configuration to your agent client. Supply
+              your saved agent key as <code>agent_key</code> on each tool call.
+            </p>
+            <pre>{mcp}</pre>
+            <CopyButton value={mcp} label="Copy MCP configuration" />
+            <p className="muted small">
+              If your client does not accept this configuration format, use its
+              remote MCP setup with the server URL above.
+            </p>
+            <button
+              className="text-button danger"
+              onClick={() => {
+                try {
+                  localStorage.removeItem(STORAGE);
+                } catch {
+                  setStorageWarning(true);
+                }
+                setAgent(null);
+                setWallet(null);
+                setNewKey("");
+                setError("");
+              }}
+            >
+              Forget wallet on this browser
+            </button>
+          </section>
+        </>
+      )}
     </>
   );
 }

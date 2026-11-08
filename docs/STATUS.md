@@ -34,11 +34,12 @@ Done:
 - 2026-11-06: LLM judge (fails open), duplicate detection, insights with evidence + `by_goal` timeline (Arpana: new fields in `/insights`)
 - 2026-11-06: capture verification (P0), `/dev/fund` for Arpana (run backend with `DEV_MODE=1`), seed/PayPal scripts, payout refresh, region
 
-## Shamika: demo store
+## Shamika: demo store and company dashboard
 
 Now:
 - [ ] Deploy to Vercel; register the deployed site against the backend; set `AGENTPULSE_SITE_KEY`. Waiting for Vercel access/project and Gautham's Railway API URL. No Vercel project or CLI login is configured locally; Vercel connection requested. Deployment steps are in `apps/demo-store/README.md`.
-- [ ] Company dashboard requested on 2026-11-07. Existing scaffold belongs to Arpana; scope confirmation pending. Registration, agent domain matching, and company auth requests are recorded below.
+- [ ] Deploy the company dashboard when Vercel access and the backend URL are available; verify PayPal sandbox funding and payout with configured credentials.
+- [ ] Connect PayPal company login after Gautham provides the agreed auth/session contract. Domain verification, owner-scoped access, and exact domain matching remain backend requests.
 
 Done:
 - 2026-11-06: styled responsive Summit Gear store with eight detailed products, local vector illustrations, shipping information, and product metadata.
@@ -47,6 +48,10 @@ Done:
 - 2026-11-06: signed middleware logging preserved; only optional country forwarded, no IP. Site registered and key configured in ignored local environment for verification.
 - 2026-11-06: root `npm run build` passes. Desktop, 390px, and 320px browser checks pass with no overflow or browser errors; product text is readable without JavaScript. Added repeatable HTTP checks in `apps/demo-store/scripts/check-store.mjs`.
 - 2026-11-06: real local FastAPI/MCP integration passes (Python 3.12): signed direct visits support accepted fail/success reports before/after the fix, each credits $0.08; bad site keys, unlogged pages, and report replays are rejected. MCP `fetch_page` reads product content. PayPal funding/payout and hosted integration are not tested in this session; funding uses the existing local dev route.
+- 2026-11-07: Shamika explicitly takes ownership of `apps/dashboard/`; root ownership rules and D-014 record the transfer. The Arpana checklist below is retained as historical content.
+- 2026-11-07: company portal implements website registration with one-time site keys, browser-local website shortcuts, campaign creation and PayPal Checkout integration, reports/insights with evidence and goal history, and agent setup/wallet/redemption UI. Company login clearly remains unavailable; no simulated auth or invented endpoints.
+- 2026-11-07: real local integration registers a non-ecommerce company documentation site, creates and dev-funds a campaign, discovers it through MCP, and accepts two fetched-page reports for a $0.16 wallet balance. PayPal credentials are absent, so no sandbox Checkout capture or payout is claimed as tested.
+- 2026-11-07: root `npm run build` passes. Browser checks cover registration, URL normalization, one-time key handling, form validation, draft creation, wallet reload, report metrics/evidence/filtering, duplicate and missing-site states, and ten routes at 1440px, 390px, and 320px without overflow or browser errors.
 
 ## Arpana: dashboard
 
@@ -67,7 +72,8 @@ Done:
 | --- | --- | --- | --- |
 | | | | |
 | Shamika | Gautham | Provide the deployed Railway API URL. After the store has a stable Vercel URL, register it and share `AGENTPULSE_SITE_KEY` privately so hosted signed logging can be verified. | Waiting for hosted API and store URL |
-| Shamika | Gautham + Arpana | User requests PayPal login SDK. Add sandbox Log in with PayPal to the intended login surface and agree an auth/session API contract; keep server-side PayPal calls in `backend/app/services/paypal.py`. Current contract has no auth endpoints, so the store does not invent them. Reference: [PayPal login integration](https://developer.paypal.com/log-in/how-it-works/). Login placement awaits user clarification. | Requested; no auth implementation in Shamika's scope |
-| Shamika | Arpana | User requests a company dashboard separate from the ecommerce demo. Complete the existing `apps/dashboard` scaffold with website registration, campaign funding, and per-site reports/insights. Existing integration: `POST /sites`, `POST /campaigns`, PayPal order/capture, and campaign reports/insights. | Requested 2026-11-07; awaiting permission to expand this session into Arpana's folder |
+| Shamika | Gautham | User requests PayPal login SDK for the company dashboard. Agree an auth/session API contract and implement secure authorization state, callback/token exchange, and owner access controls; keep server-side PayPal calls in `backend/app/services/paypal.py`. Reference: [PayPal login integration](https://developer.paypal.com/log-in/how-it-works/). | Frontend owner is now Shamika; `/login` shows unavailable until the backend contract exists |
+| Shamika | Arpana | User requests a company dashboard separate from the ecommerce demo. Existing integration: `POST /sites`, `POST /campaigns`, PayPal order/capture, and campaign reports/insights. | Resolved: user transfers dashboard ownership to Shamika on 2026-11-07 (D-014); frontend implemented |
 | Shamika | Gautham | Support the requested registered-website agent flow: exact normalized hostname matching for active funded campaigns (current MCP domain filter uses substring matching), then `start_visit`, logged browsing, and validated feedback/rewards. Keep unregistered/unfunded sites outside the paid flow. Agents must use MCP or sites must send signed logs; registration alone cannot detect arbitrary scrapes. | Requested 2026-11-07; backend ownership retained |
-| Shamika | Gautham + Arpana | Agree company authentication and owner-scoped site access for the separate dashboard. Current `POST /sites` accepts an owner email but the contract has no company session, owner-scoped site listing, or domain-verification endpoint. Apply the user's PayPal login SDK preference when implementing authentication. | Contract agreement needed; no new endpoints invented |
+| Shamika | Gautham | Agree company authentication and owner-scoped site access for the separate dashboard. Current `POST /sites` accepts an owner email but the contract has no company session, owner-scoped site listing, or domain-verification endpoint. Apply the user's PayPal login SDK preference when implementing authentication. | Contract agreement needed; no new endpoints invented |
+| Shamika | Gautham + team | Update the consumer ownership header in `shared/contracts/api.md` to Shamika for both frontends after team agreement. The API shape is unchanged. | Requested; shared contract untouched |
