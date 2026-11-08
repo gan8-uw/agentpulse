@@ -2,6 +2,8 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 
 from .. import store
+from ..config import settings
+from ..services import ratelimit
 from ..services.visits import record_page
 
 import re
@@ -31,6 +33,8 @@ def log_visit(body: VisitLog, x_agentpulse_site_key: str = Header(default="")):
     site = store.sites[store.campaigns[v.campaign_id].site_id]
     if x_agentpulse_site_key != site.api_key:
         raise HTTPException(401, "bad site key")
+    if not ratelimit.allow(f"visits:{site.id}", settings.rate_visits_per_min):
+        raise HTTPException(429, "too many visit logs, slow down")
     record_page(v, body.path)
     if body.region and not v.region and REGION.fullmatch(body.region):
         v.region = body.region.upper()

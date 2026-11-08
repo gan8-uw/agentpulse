@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from .. import store
+from .deps import signup_limit
 from ..models import Campaign, Report
 from ..services import insights, paypal
 from ..services.rewards import PLATFORM_FEE
@@ -26,7 +27,7 @@ def _get(cid: str) -> Campaign:
     return store.campaigns[cid]
 
 
-@router.post("", response_model=Campaign)
+@router.post("", response_model=Campaign, dependencies=[Depends(signup_limit)])
 def create_campaign(body: CampaignIn):
     if body.site_id not in store.sites:
         raise HTTPException(404, "site not found")
@@ -92,6 +93,7 @@ def reports(cid: str):
 
 
 @router.get("/{cid}/insights")
-async def campaign_insights(cid: str):
+async def campaign_insights(cid: str, wait: bool = False):
+    """Returns at once. If `refreshing` is true, AI insights are being computed: poll again in ~5s (or pass wait=true)."""
     _get(cid)
-    return await insights.summarize(cid)
+    return await insights.summarize(cid, wait=wait)

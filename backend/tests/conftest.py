@@ -2,9 +2,17 @@
 import json
 
 import pytest
+
+from app.config import settings
+
+# Blank before the app starts. backend/.env may hold a real DATABASE_URL, and the
+# session client must not open that connection.
+settings.database_url = ""
+
 from fastapi.testclient import TestClient
 
 from app import store
+from app.services import insights, ratelimit
 from app.main import app
 
 H = {"Accept": "application/json, text/event-stream"}
@@ -13,14 +21,17 @@ H = {"Accept": "application/json, text/event-stream"}
 @pytest.fixture(scope="session")
 def _client():
     # The MCP session manager can only start once per process, so share one client.
+    settings.database_url = ""
     with TestClient(app) as client:
         yield client
 
 
 @pytest.fixture()
 def c(_client):
-    for d in (store.sites, store.campaigns, store.agents, store.visits, store.reports, store.credits, store.payouts):
-        d.clear()
+    store.clear()
+    ratelimit.reset()
+    insights._cache.clear()
+    insights._running.clear()
     return _client
 
 
@@ -53,3 +64,10 @@ def visit(c, site, camp, agent, path="/shipping"):
                    headers={"x-agentpulse-site-key": site["api_key"]})
         assert r.status_code == 200
     return token
+
+
+@pytest.fixture(autouse=True)
+def _no_real_keys(monkeypatch):
+    """Tests never call real PayPal or LLMs, even if backend/.env has keys. Tests opt in by setting keys themselves."""
+    for k in ("openrouter_api_key", "nvidia_api_key", "paypal_client_id", "paypal_client_secret", "database_url"):
+        monkeypatch.setattr(settings, k, "")

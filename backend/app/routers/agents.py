@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 from .. import store
+from .deps import signup_limit
 from ..models import Agent, Payout
 from ..services import paypal, rewards
 
@@ -26,16 +27,30 @@ def by_key(api_key: str) -> Agent:
     return a
 
 
-@router.post("", response_model=Agent)
-def register(body: AgentIn):
-    """One wallet per PayPal account; registering again returns the same agent (anti-sybil)."""
-    email = body.paypal_email.strip().lower()
+def register_agent(name: str, paypal_email: str) -> tuple[Agent, bool]:
+    """One wallet per PayPal account. Returns the agent and whether this call created it."""
+    email = paypal_email.strip().lower()
+    if "@" not in email or email.startswith("@") or email.endswith("@"):
+        raise ValueError("paypal_email must be the end user's PayPal address")
+    name = name.strip()
+    if not name:
+        raise ValueError("name is required")
     existing = next((a for a in store.agents.values() if a.paypal_email == email), None)
     if existing:
-        return existing
-    a = Agent(name=body.name, paypal_email=email)
-    store.agents[a.id] = a
-    return a
+        return existing, False
+    agent = Agent(name=name, paypal_email=email)
+    store.agents[agent.id] = agent
+    return agent, True
+
+
+@router.post("", response_model=Agent, dependencies=[Depends(signup_limit)])
+def register(body: AgentIn):
+    """End-user wallet signup. One wallet per PayPal account; registering again returns the same agent."""
+    try:
+        agent, _ = register_agent(body.name, body.paypal_email)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return agent
 
 
 @router.get("/{agent_id}/wallet")
@@ -64,6 +79,8 @@ async def refresh_payout(agent_id: str, payout_id: str, x_agent_key: str = Heade
     if p.batch_id:
         try:
             p.status = await paypal.get_payout_batch(p.batch_id)
+        except paypal.PayPalError:
+            raise  # handled by the app-level PayPal error handler
         except Exception as e:
             raise HTTPException(502, f"PayPal status check failed: {e}")
     return p

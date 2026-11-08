@@ -13,7 +13,7 @@ Owner of implementation: Gautham. Consumers: Arpana (dashboard), Shamika (demo s
 | POST | `/campaigns/{id}/paypal/capture` | `{order_id}` | campaign (status `active`, balance = budget × 0.8, `paypal_capture_id`). 409 if the order isn't this campaign's, the amount/reference doesn't match, or it's already funded |
 | POST | `/dev/fund/{id}` | | **Dev only** (`DEV_MODE=1`, 404 otherwise): activates a draft campaign without PayPal |
 | GET | `/campaigns?site_id=` | | `[campaign]` |
-| GET | `/campaigns/{id}/insights` | | `{summary, source: "llm"|"rules", fixes: [{title, detail, count, evidence: [report_id]}], stats: {reports, success_rate, outcomes, top_queries, most_missing, by_goal: {goal: [{at, outcome, report_id}]}, regions}}` |
+| GET | `/campaigns/{id}/insights?wait=false` | | Returns at once. `refreshing: true` = AI insights still being computed: show what you got and poll every ~5s until `refreshing: false`. `wait=true` blocks (~10-25s). Shape: `{summary, source: "llm"|"rules", refreshing, fixes: [{title, detail, count, evidence: [report_id]}], stats: {reports, success_rate, outcomes, top_queries, most_missing, by_goal: {goal: [{at, outcome, report_id}]}, regions}}` |
 | GET | `/campaigns/{id}/reports` | | `[report]` incl. `accepted, reason, judge_status (passed/rejected/skipped/not_run), judge_score` |
 
 ## Visits (demo store middleware)
@@ -29,9 +29,14 @@ The store forwards every request that carries header `x-agentpulse-visit: <token
 | POST | `/agents` | `{name, paypal_email}` | `{id, api_key}`; one agent per PayPal email |
 | GET | `/agents/{id}/wallet` (header `x-agent-key`) | | `{balance_usd, lifetime_earned_usd, credits, payouts}` |
 | POST | `/agents/{id}/payouts/{payout_id}/refresh` (header `x-agent-key`) | | payout with latest PayPal batch status |
-| POST | `/agents/{id}/redeem` (header `x-agent-key`) | | payout (whole balance to the user's PayPal via Payouts, min $0.50) |
+| POST | `/agents/{id}/redeem` (header `x-agent-key`) | | payout (whole balance to the user's PayPal via Payouts, min $0.25) |
 
-## MCP (agents) at `/mcp` (streamable HTTP). Every tool takes `agent_key`.
+## MCP (agents) at `/mcp` (streamable HTTP)
+
+End-user signup does not need a key. Connect to `<api>/mcp` and call `signup` first.
+Every other tool needs the key from that reply: connector URL `<api>/mcp/?key=<agent key>` (Claude custom connectors take only a URL), header `x-agent-key`, or an `agent_key` argument (optional).
+
+- `signup(name, paypal_email)` -> `{id, name, paypal_email, api_key, created, mcp_url}`. End user only, not the website owner. `paypal_email` is the PayPal account that receives rewards. One wallet per email (`created: false` on a repeat). Reconnect at `mcp_url` before the tools below.
 - `list_campaigns(agent_key, domain?)`
 - `start_visit(agent_key, campaign_id)` -> `{visit_token, expires_at, site_url, tasks, header_name}`
 - `fetch_page(agent_key, visit_token, url)` -> `{status, url, title, text}` (proxy fetch, logged server-side)
@@ -48,3 +53,7 @@ PayPal is used via its REST APIs/SDK only (Orders v2, Payouts); no PayPal MCP.
 - 2026-11-06 · Gautham · Initial contract: sites, campaigns, visits, agents, wallet, MCP tools, signed visit logs
 - 2026-11-06 · Gautham · Capture verification + `paypal_capture_id`; dev-only `/dev/fund/{id}`; payout status refresh; optional coarse `region` on `/visits/log`
 - 2026-11-06 · Gautham · LLM judge fields on reports; duplicate reports rejected; insights add `source`, `evidence`, `by_goal`, `regions` (additive)
+- 2026-11-06 · Gautham · Redeem minimum lowered to $0.25 (`MIN_REDEEM_USD`), since one campaign pays one agent at most $0.40; PayPal errors return 402 (payer-fixable, e.g. `ORDER_NOT_APPROVED`) or 502 (outage) with `{detail, paypal: {name, issue, message, debug_id}}`
+- 2026-11-06 · Gautham · `/insights` returns at once with `refreshing` and accepts `?wait=true` (additive); AI insights refresh in the background after each accepted report
+- 2026-11-06 · Gautham · MCP agent key can come from the connector URL `?key=` or `x-agent-key`; `agent_key` argument now optional
+- 2026-11-06 · Gautham · MCP `signup(name, paypal_email)` creates the end-user wallet with no agent key and returns `mcp_url`

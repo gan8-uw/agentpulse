@@ -40,6 +40,7 @@ def main() -> None:
         "campaign_id": camp["id"], "campaign_status": camp["status"], "pool_usd": camp["balance_usd"],
         "agent_id": agent["id"], "agent_key": agent["api_key"],
         "mcp_url": a.api.rstrip("/") + "/mcp",
+        "claude_connector_url": a.api.rstrip("/") + "/mcp/?key=" + agent["api_key"],
     }, indent=2))
 
 

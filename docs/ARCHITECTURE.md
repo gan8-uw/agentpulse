@@ -8,16 +8,19 @@ Last updated: 2026-11-07 by Shamika
 | --- | --- | --- | --- |
 | Backend API | `backend/app/routers/` | Sites, campaigns, visits, agents, wallet, insights | PayPal, LLM service |
 | MCP server | `backend/app/mcp_server.py` (mounted at `/mcp`) | Agent tools | Backend services, demo store (`fetch_page`) |
-| PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture, Payouts | PayPal sandbox REST |
+| PayPal service | `backend/app/services/paypal.py` | OAuth token, Orders v2 create/capture (with `PayPal-Request-Id`), Payouts + batch status; errors become `PayPalError` (402 payer-fixable / 502 outage) | PayPal sandbox REST |
 | Rewards service | `backend/app/services/rewards.py` | Report acceptance checks, wallet credits, redemption | Store, PayPal service |
 | LLM service | `backend/app/services/llm.py` | All AI calls; primary provider from `LLM_PROVIDER`, falls back to the other | OpenRouter, NVIDIA NIM |
-| Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence; rule-based fallback | LLM service |
+| Insights service | `backend/app/services/insights.py` | Stats (incl. outcomes per goal over time) + LLM summary and ranked fixes with evidence. Returns instantly (rule-based or cached); the smart model refreshes in the background after each accepted report | LLM service |
+| Rate limiter | `backend/app/services/ratelimit.py` | Per-minute limits: MCP per agent, visit logs per site, signups per IP | n/a |
 | Judge service | `backend/app/services/judge.py` | LLM scores each report 0 to 1 against logged page text; below 0.5 rejected; fails open | LLM service |
 | Prompts | `backend/app/services/prompts.py` | Every LLM prompt | n/a |
 | Demo store | `apps/demo-store/` | Eight-product server-rendered catalog with Product JSON-LD; `DEMO_FIXED=1` enables the policy; `middleware.ts` signs visit logs and forwards optional country, never IP | Backend `/visits/log` |
 | Dashboard | `apps/dashboard/` | Company website registration, campaign funding, reports/insights, agent wallet; PayPal Checkout button | Backend REST through `lib/api.ts` |
 
-## Data model (`backend/app/models.py`, in-memory in `backend/app/store.py`)
+## Data model (`backend/app/models.py`, dicts in `backend/app/store.py`)
+
+Requests read and write the dicts. When `DATABASE_URL` is set, `app/db.py` loads and saves one Postgres snapshot of those dicts. Otherwise `STATE_FILE` does the same to a JSON file.
 
 | Entity | Key fields | Notes |
 | --- | --- | --- |
@@ -55,7 +58,7 @@ On failure the wallet is left untouched.
 | `/dev/*` routes only when `DEV_MODE=1` | `main.py` | Free funding on the demo deploy |
 | Site key on `/visits/log` | `routers/visits.py` | Forged proof of visit |
 | `pages_visited` ⊆ logged pages, 30-min expiry, one report per visit | `services/rewards.py` | Made-up or replayed reports |
-| `agent_key` on every MCP tool, `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
+| Agent key on every MCP call except `signup` (URL `?key=`, header, or argument), `x-agent-key` on wallet routes | `mcp_server.py`, `routers/agents.py` | Impersonation, wallet snooping |
 | One agent per PayPal email, 5 paid reports per campaign | `routers/agents.py`, `services/rewards.py` | Sybil farming |
 | `fetch_page` only on the campaign's host | `mcp_server.py` | Using us as an open proxy |
 | Same pay for every outcome | `services/rewards.py` | Slanted reports |
@@ -69,9 +72,14 @@ On failure the wallet is left untouched.
 | --- | --- | --- |
 | backend | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_BASE_URL` | No |
 | backend | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | No |
-| backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `LLM_PROVIDER` (`openrouter` or `nim`) | No |
+| backend | `NVIDIA_API_KEY`, `NVIDIA_MODEL` (fast, judge), `NVIDIA_MODEL_SMART` (insights), `LLM_PROVIDER` (`openrouter` or `nim`) | No |
+| backend | `OPENROUTER_MODEL_SMART` (optional; defaults to `OPENROUTER_MODEL`) | No |
 | backend | `CORS_ORIGINS` (comma-separated frontend URLs) | No |
-| backend | `DEV_MODE` (`1` enables `/dev/fund`; off on the demo deploy) | No |
+| backend | `DEV_MODE` (`1` enables `/dev/fund`; kept on for the demo as a PayPal backup, D-017) | No |
+| backend | `MIN_REDEEM_USD` (default 0.25; must stay below 5 × reward) | No |
+| backend | `DATABASE_URL` (pooled Neon Postgres URL; host ends in `-pooler`) | No |
+| backend | `STATE_FILE` (JSON snapshot path; used only when `DATABASE_URL` is empty) | No |
+| backend | `RATE_MCP_PER_MIN`, `RATE_VISITS_PER_MIN`, `RATE_SIGNUP_PER_MIN` (defaults 60, 300, 20) | No |
 | demo-store | `NEXT_PUBLIC_API_URL` | Yes |
 | demo-store | `AGENTPULSE_SITE_KEY` | **No** (server-only, used in middleware) |
 | demo-store | `DEMO_FIXED` (`1` enables `/returns` and its links; all other values hide them) | No |
@@ -79,6 +87,6 @@ On failure the wallet is left untouched.
 
 ## Deployment
 
-- Railway: one service, Root Directory `backend`, start command in `backend/railway.json`, health check `/health`.
+- Railway: one service, Root Directory `backend`, built from `backend/Dockerfile` (Python 3.11, pinned deps, uvicorn with `--proxy-headers`), one replica, health check `/health`. Steps: `backend/README.md`. Set `DATABASE_URL` to the pooled Neon URL so redeploys keep data. `GET /health` then reports `persistence: postgres`.
 - Vercel: two projects, Root Directory `apps/dashboard` and `apps/demo-store`.
 - After deploying: put both Vercel URLs in the backend's `CORS_ORIGINS`; register the store with its Vercel URL so `fetch_page` can reach it.

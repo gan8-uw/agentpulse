@@ -3,12 +3,13 @@ import hashlib
 import json
 
 from .. import store
+from ..config import settings
 from ..models import Credit, Payout, Report, ReportIn
 from . import paypal
+from .insights import refresh_in_background
 from .judge import judge
 from .visits import is_live, normalize
 
-MIN_REDEEM_USD = 0.50
 PLATFORM_FEE = 0.20              # AgentPulse keeps 20% of each campaign; 80% is the reward pool
 MAX_REPORTS_PER_AGENT_PER_CAMPAIGN = 5
 
@@ -70,20 +71,23 @@ async def submit(visit_token: str, data: ReportIn) -> tuple[Report, Credit | Non
     credit = Credit(agent_id=agent.id, report_id=report.id, campaign_id=campaign.id,
                     amount_usd=campaign.reward_usd)
     store.credits[credit.id] = credit
+    refresh_in_background(campaign.id)  # owner's AI insights are ready by the time they look
     return report, credit
 
 
 async def redeem(agent_id: str) -> Payout:
     """User cashes out their whole wallet to their PayPal account."""
     agent = store.agents[agent_id]
-    if agent.wallet_usd < MIN_REDEEM_USD:
-        raise ValueError(f"wallet below ${MIN_REDEEM_USD:.2f} minimum")
+    if agent.wallet_usd < settings.min_redeem_usd:
+        raise ValueError(f"wallet below ${settings.min_redeem_usd:.2f} minimum")
     payout = Payout(agent_id=agent.id, amount_usd=agent.wallet_usd)
     try:
         res = await paypal.send_payout(agent.paypal_email, payout.amount_usd, "AgentPulse wallet redemption")
         payout.batch_id, payout.status = res["batch_id"], res["status"]
         agent.wallet_usd = 0.0
-    except Exception as e:  # wallet untouched on failure
+    except paypal.PayPalError as e:  # wallet untouched on failure
+        payout.status = f"ERROR: {e.issue or e.name} (debug_id {e.debug_id})"
+    except Exception as e:  # network etc.; wallet untouched
         payout.status = f"ERROR: {e}"
     store.payouts[payout.id] = payout
     return payout

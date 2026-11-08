@@ -27,7 +27,7 @@ what agents looked for, what they extracted, and ranked fixes.
 ## Core loop (what the demo must show)
 
 1. Owner registers the site and funds a $10 campaign (PayPal Checkout, sandbox).
-2. Agent calls `list_campaigns`, then `start_visit`, and browses with `fetch_page` (or with the visit header).
+2. End user calls MCP `signup` with their name and PayPal email (no key yet), then reconnects at the returned `mcp_url`. The agent calls `list_campaigns`, then `start_visit`, and browses with `fetch_page` (or with the visit header).
 3. Agent calls `submit_feedback`. The server checks it against its own visit log.
 4. Accepted report: +$0.08 to the user's wallet. Campaign balance goes down.
 5. Owner dashboard shows insights, for example "No returns policy found" ranked #1.
@@ -38,7 +38,7 @@ what agents looked for, what they extracted, and ranked fixes.
 
 - Default reward: $0.08 per accepted report. Same pay for success, partial or fail (no incentive to slant).
 - Platform fee: 20% at capture. A $10 campaign leaves an $8.00 pool, or 100 reports.
-- Wallet redemption minimum: $0.50 (demo), about $5 in production, to beat per-payout costs.
+- Wallet redemption minimum: $0.25 (demo, `MIN_REDEEM_USD`), about $5 in production, to beat per-payout costs.
 - Cap: 5 paid reports per wallet per campaign.
 
 ## Two modes (pitch framing)
@@ -62,5 +62,5 @@ users; precise geolocation; PayPal MCP / agent toolkit (we use REST only).
 ## Known risks and patches
 
 See the "Holes and patches" section in the PRD and `docs/ARCHITECTURE.md` (Security model).
-Open items: LLM report judge, opt-in toggle for sharing query and region, persistence (in-memory now),
+Open items: LLM report judge, opt-in toggle for sharing query and region, persistence (Neon when `DATABASE_URL` is set),
 money-transmitter question for production (answer: move to PayPal's multiparty/marketplace setup).
