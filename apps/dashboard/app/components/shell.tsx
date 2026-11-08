@@ -80,7 +80,7 @@ function PublicFrame({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="app-footer public-footer">
-        AgentPulse
+        PayOFF
         <span>All payments use PayPal sandbox. No real money moves.</span>
       </footer>
     </>
@@ -127,7 +127,7 @@ function AppFrame({ children }: { children: React.ReactNode }) {
           <div className="sidebar-bottom">
             <div className="sidebar-tip">
               <span className="tip-dot" />
-              Feedback that pays off
+              AI feedback that pays off
               <p>
                 See what agents find.
                 <br />
@@ -138,7 +138,7 @@ function AppFrame({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
             <span className="sidebar-footnote">
-              AgentPulse · Sandbox prototype
+              PayOFF · Sandbox prototype
             </span>
           </div>
         </aside>

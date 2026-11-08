@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-08 by Gautham
 
-AgentPulse company portal, separate from the ecommerce demo. `/` is a public landing page. The
+PayOFF company portal, separate from the ecommerce demo. AI feedback that pays off. `/` is a public landing page. The
 prompt panel copies instructions to install the public MCP, search the web in the agent, match funded sites, then fetch and submit feedback. The server does not scrape. Website owners use "Website sign in" to open
 PayPal login, then register a site, fund campaigns, and review reports. It works with company websites in any industry.
 

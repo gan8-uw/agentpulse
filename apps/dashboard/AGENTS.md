@@ -5,7 +5,7 @@ Read the root `AGENTS.md` first.
 
 ## What this app is
 
-The AgentPulse web platform for two audiences:
+The PayOFF web platform for two audiences:
 - **Site owners:** register a site, fund a campaign with PayPal, read analytics and ranked fixes.
 - **Agent users:** open `/` and copy the agent prompt. No dashboard account. The agent calls `signup` itself. `/agents` opens a wallet that already exists with the agent ID and the key or connector URL from `signup`; creating one there is a secondary option.
 

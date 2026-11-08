@@ -47,7 +47,7 @@ export default function RegisterWebsite() {
           </label>
           <CopyButton value={site.api_key} label="Copy site key" />
           <p className="muted">
-            Agents can use AgentPulse’s fetch tool to record visits. For direct
+            Agents can use PayOFF’s fetch tool to record visits. For direct
             browsing, your server sends signed visit logs using this key.
           </p>
           <label className="checkbox">
@@ -170,7 +170,7 @@ export default function RegisterWebsite() {
           </ol>
           <div className="notice">
             Registration does not start scraping. Agents participate through the
-            AgentPulse integration.
+            PayOFF integration.
           </div>
         </aside>
       </div>

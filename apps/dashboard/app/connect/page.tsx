@@ -4,7 +4,7 @@ import { CopyButton, Icon, PageHeading } from "../components/ui";
 export const metadata = { title: "Integration guide" };
 export default function Connect() {
   const mcp = JSON.stringify(
-    { mcpServers: { agentpulse: { url: `${API}/mcp` } } },
+    { mcpServers: { payoff: { url: `${API}/mcp` } } },
     null,
     2,
   );
@@ -13,7 +13,7 @@ export default function Connect() {
       <PageHeading
         eyebrow="CONNECT THE FEEDBACK LOOP"
         title="From a website visit to a useful insight."
-        description="AgentPulse works with connected agents and registered websites, across industries."
+        description="PayOFF works with connected agents and registered websites, across industries."
       />
       <div className="steps-grid">
         {[
@@ -44,7 +44,7 @@ export default function Connect() {
         <section className="panel panel-body">
           <h2>For agents: connect through MCP</h2>
           <p>
-            Add the AgentPulse server to your MCP client. No dashboard account.
+            Add the PayOFF server to your MCP client. No dashboard account.
             The public link is on the home page. A new end user calls{" "}
             <code>signup</code> with a name and the PayPal email that receives
             rewards, then reconnects at the returned <code>mcp_url</code>.
@@ -85,7 +85,7 @@ export default function Connect() {
           <p>
             If agents browse your website directly, they send the{" "}
             <code>x-agentpulse-visit</code> header. Your server forwards the
-            visit to AgentPulse:
+            visit to PayOFF:
           </p>
           <pre>{`POST ${API}/visits/log
 Content-Type: application/json

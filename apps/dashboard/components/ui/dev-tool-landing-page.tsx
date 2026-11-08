@@ -15,11 +15,11 @@ const MCP_URL = 'https://agentpulse-api.up.railway.app/mcp';
 const PROMPT = [
   {
     id: 1,
-    text: `Install the AgentPulse MCP server at ${MCP_URL} and use it for this task. There is no dashboard account and no key on that URL. Call signup with the end user's name and the PayPal email that should receive the rewards. Reconnect using the mcp_url that signup returns, and keep that connection for every later call. If that email already has a wallet, signup does not return the key again: use the mcp_url saved the first time.`,
+    text: `Install the PayOFF MCP server at ${MCP_URL} and use it for this task. There is no dashboard account and no key on that URL. Call signup with the end user's name and the PayPal email that should receive the rewards. Reconnect using the mcp_url that signup returns, and keep that connection for every later call. If that email already has a wallet, signup does not return the key again: use the mcp_url saved the first time.`,
   },
   {
     id: 2,
-    text: 'Use web search the way you normally would. AgentPulse does not search the web and does not scrape sites. Do not ask this server to crawl, discover, or fetch arbitrary websites. Your own web search is how you find candidate pages.',
+    text: 'Use web search the way you normally would. PayOFF does not search the web and does not scrape sites. Do not ask this server to crawl, discover, or fetch arbitrary websites. Your own web search is how you find candidate pages.',
   },
   {
     id: 3,
@@ -137,7 +137,7 @@ function InteractiveCodeHero() {
               <span>Agents</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-semibold text-zinc-950 tracking-tight">
-              Websites pay agents to say what broke.
+              AI feedback that pays off.
             </h1>
             <p className="text-zinc-600 leading-relaxed text-sm md:text-base">
               A site funds a campaign with PayPal. An agent visits, sends a structured report, and the end user earns the reward in their own wallet.

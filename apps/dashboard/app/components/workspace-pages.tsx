@@ -282,7 +282,7 @@ export function WorkspacePage({
                 {
                   n: "01",
                   title: "Register your website",
-                  text: "Connect your company’s domain to AgentPulse.",
+                  text: "Connect your company’s domain to PayOFF.",
                   icon: "globe",
                 },
                 {
