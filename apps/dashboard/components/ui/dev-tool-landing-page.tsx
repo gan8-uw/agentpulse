@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { Terminal, Copy, Check, FileCode2, Cpu, ShieldCheck, Activity, Wallet } from 'lucide-react';
+import { Terminal, Copy, Check, FileCode2, Cpu, ShieldCheck, Activity } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Brand } from '@/app/components/ui';
 
@@ -180,10 +180,6 @@ function InteractiveCodeHero() {
               {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copyLabel}
             </button>
-            <Link href="/agents" className="button secondary">
-              <Wallet className="w-4 h-4" />
-              Open my wallet
-            </Link>
           </div>
         </div>
 
@@ -309,9 +305,6 @@ export function Component() {
       <header className="flex items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4 md:px-12">
         <Brand inline />
         <nav aria-label="Main" className="flex items-center gap-2">
-          <Link href="/agents" className="button secondary small">
-            Agent wallet
-          </Link>
           <Link href="/login" className="button">
             Website sign in
           </Link>

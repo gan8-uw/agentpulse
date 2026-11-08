@@ -8,13 +8,14 @@ const nav = [
   { href: "/overview", label: "Overview", icon: "overview" },
   { href: "/sites", label: "Websites", icon: "globe" },
   { href: "/campaigns", label: "Campaigns", icon: "campaign" },
-  { href: "/agents", label: "Agent wallet", icon: "wallet" },
-  { href: "/connect", label: "Integration guide", icon: "connect" },
 ];
-// End users open their wallet without a company account (they have no PayPal company login).
-const PUBLIC_ROUTES = ["/agents", "/connect"];
-const isPublic = (path: string) =>
-  PUBLIC_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
+// 2026-11-08: /agents and /connect are hidden. A signed-in merchant does not set up
+// MCP or agents in this dashboard. An end user does not open a wallet here; the
+// agent pays the PayPal email from signup. The pages redirect home. PublicFrame
+// below is unused until a public page needs it again.
+const HIDDEN_ROUTES = ["/agents", "/connect"];
+const isHidden = (path: string) =>
+  HIDDEN_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   if (path === "/") return <>{children}</>;
@@ -30,13 +31,25 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { company, sessionReady } = useWorkspace();
   const signingIn = path === "/login" || path.startsWith("/login/");
-  const open = isPublic(path);
+  const hidden = isHidden(path);
   useEffect(() => {
+    if (hidden) {
+      router.replace("/");
+      return;
+    }
     if (!sessionReady) return;
-    if (!company && !signingIn && !open) router.replace("/login");
+    if (!company && !signingIn) router.replace("/login");
     if (company && path === "/login") router.replace("/overview");
-  }, [sessionReady, company, signingIn, open, path, router]);
-  if (sessionReady && !company && open) return <PublicFrame>{children}</PublicFrame>;
+  }, [sessionReady, company, signingIn, hidden, path, router]);
+  if (hidden) {
+    return (
+      <div className="auth-screen">
+        <main id="main">
+          <Loading />
+        </main>
+      </div>
+    );
+  }
   if (!sessionReady || (!company && !signingIn) || (company && path === "/login")) {
     return (
       <div className="auth-screen">
@@ -59,6 +72,8 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   return <AppFrame>{children}</AppFrame>;
 }
 
+// Unused while /agents and /connect redirect home. Kept so a future public page
+// can render without company sign-in. Do not delete until that page exists.
 function PublicFrame({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -133,9 +148,6 @@ function AppFrame({ children }: { children: React.ReactNode }) {
                 <br />
                 Fix what they miss.
               </p>
-              <Link href="/connect">
-                How it works <Icon name="arrow" size={15} />
-              </Link>
             </div>
             <span className="sidebar-footnote">
               PayOFF · Sandbox prototype

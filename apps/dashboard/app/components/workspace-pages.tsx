@@ -111,9 +111,6 @@ export function WorkspacePage({
                     Agents report what they looked for, what they found, and
                     what got in the way.
                   </p>
-                  <Link className="text-link" href="/connect">
-                    Explore the feedback loop <Icon name="arrow" size={16} />
-                  </Link>
                 </div>
                 <div className="loop-art" aria-hidden="true">
                   <span className="loop-node">
