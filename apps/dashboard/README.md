@@ -3,7 +3,7 @@
 Last updated: 2026-11-08 by Gautham
 
 AgentPulse company portal, separate from the ecommerce demo. `/` is a public landing page. The
-prompt panel copies instructions for connecting an agent at `<API>/mcp` with no account. Website owners use "Website sign in" to open
+prompt panel copies instructions to install the public MCP, search the web in the agent, match funded sites, then fetch and submit feedback. The server does not scrape. Website owners use "Website sign in" to open
 PayPal login, then register a site, fund campaigns, and review reports. It works with company websites in any industry.
 
 Next.js, deploys to Vercel with Root Directory `apps/dashboard`.
@@ -38,7 +38,7 @@ to the company. Registering a website does not ask for an owner email; the PayPa
 ownership is still not verified, so don't treat registration as proof of ownership.
 
 There is no signed-out workspace. `/overview`, `/sites`, `/campaigns`, `/agents` and `/connect` redirect to
-`/login` until a PayPal session exists. `/` stays public. Its copy button writes a prompt for connecting an agent at `<API>/mcp` with no account.
+`/login` until a PayPal session exists. `/` stays public. Its copy button writes the agent setup prompt for `https://agentpulse-api.up.railway.app/mcp`.
 
 The backend keeps everything in Neon Postgres (`DATABASE_URL`), so data survives restarts. The dashboard has no
 database of its own. Hiding a website removes it from the current list only; it stays on the company account.
