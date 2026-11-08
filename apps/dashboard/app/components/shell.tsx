@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./ui";
-import { WorkspaceProvider } from "./workspace";
+import { WorkspaceProvider, useWorkspace } from "./workspace";
 const nav = [
   { href: "/", label: "Overview", icon: "overview" },
   { href: "/sites", label: "Websites", icon: "globe" },
@@ -90,15 +90,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <span />
                 Sandbox
               </span>
-              <Link className="topbar-login" href="/login">
-                Company sign-in
-              </Link>
+              <AccountLink />
             </div>
           </header>
-          <div className="sandbox-notice">
-            Sandbox workspace — websites are remembered on this browser. Company
-            sign-in is not available yet.
-          </div>
+          <SandboxNotice />
           <main id="main" className="main-content">
             {children}
           </main>
@@ -109,5 +104,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
     </WorkspaceProvider>
+  );
+}
+
+function AccountLink() {
+  const { company, sessionReady } = useWorkspace();
+  if (!sessionReady) return null;
+  return (
+    <Link className="topbar-login" href="/login">
+      {company ? company.email || company.name || "Account" : "Log in with PayPal"}
+    </Link>
+  );
+}
+function SandboxNotice() {
+  const { company, sessionReady } = useWorkspace();
+  if (!sessionReady) return null;
+  return (
+    <div className="sandbox-notice">
+      {company
+        ? "Sandbox workspace — signed in with PayPal. Your websites are saved to your company."
+        : "Sandbox workspace — not signed in, so websites are remembered on this browser only."}
+    </div>
   );
 }

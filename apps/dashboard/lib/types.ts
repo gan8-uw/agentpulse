@@ -1,4 +1,5 @@
 export type Site = { id: string; url: string; verify_token: string };
+export type Company = { id: string; email: string; name: string; created_at: string };
 export type RegisteredSite = Site & { api_key: string };
 export type Campaign = {
   id: string;

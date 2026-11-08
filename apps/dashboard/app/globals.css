@@ -1545,3 +1545,15 @@ textarea {
     animation: none;
   }
 }
+
+/* Log in with PayPal (company sign-in) */
+.button.paypal-login {
+  background: #ffc439;
+  color: #111;
+  border-color: #ffc439;
+  font-weight: 700;
+}
+.button.paypal-login:hover,
+.button.paypal-login:focus-visible {
+  background: #f2ba36;
+}

@@ -11,7 +11,7 @@ import {
   PageHeading,
 } from "@/app/components/ui";
 export default function RegisterWebsite() {
-  const { remember, entries } = useWorkspace();
+  const { remember, entries, company } = useWorkspace();
   const [url, setUrl] = useState("");
   const [email, setEmail] = useState("");
   const [site, setSite] = useState<RegisteredSite | null>(null);
@@ -110,7 +110,7 @@ export default function RegisterWebsite() {
               }
               if (entries.some((entry) => entry.site?.url === origin)) {
                 setError(
-                  "This website is already in this browser’s workspace. Open it from Websites.",
+                  "This website is already in your workspace. Open it from Websites.",
                 );
                 return;
               }
@@ -149,6 +149,12 @@ export default function RegisterWebsite() {
                 omitted.
               </span>
             </label>
+            {company ? (
+              <p className="field-help">
+                Owner: <strong>{company.email || company.name}</strong> (your
+                PayPal sign-in). Only your company can manage this website.
+              </p>
+            ) : (
             <label>
               Owner email
               <input
@@ -160,9 +166,12 @@ export default function RegisterWebsite() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <span className="field-help">
-                Use a sandbox contact. Email does not verify website ownership.
+                Use a sandbox contact. Email does not verify website ownership.{" "}
+                <a href="/login">Sign in with PayPal</a> to keep websites on
+                your company account.
               </span>
             </label>
+            )}
             {error && <ErrorNotice message={error} />}
             <button className="button" disabled={busy}>
               {busy ? "Registering…" : "Register website"}

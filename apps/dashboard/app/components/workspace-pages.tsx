@@ -19,7 +19,7 @@ export function WorkspacePage({
 }: {
   view?: "overview" | "sites" | "campaigns";
 }) {
-  const { entries, loading, storageWarning, reload, remember, forget } =
+  const { entries, loading, storageWarning, reload, remember, forget, company } =
     useWorkspace();
   const [search, setSearch] = useState("");
   const [restoreId, setRestoreId] = useState("");
@@ -83,7 +83,7 @@ export function WorkspacePage({
                 <Metric
                   label="Registered websites"
                   value={entries.filter((e) => e.site).length}
-                  note="Available in this browser"
+                  note={company ? "Saved to your company" : "Available in this browser"}
                   icon="globe"
                 />
                 <Metric
@@ -228,7 +228,7 @@ export function WorkspacePage({
                           className="text-button"
                           onClick={() => forget(entry.id)}
                         >
-                          Forget on this browser
+                          {company ? "Hide" : "Forget on this browser"}
                         </button>
                       )}
                     </div>
