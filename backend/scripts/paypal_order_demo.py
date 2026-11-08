@@ -1,7 +1,7 @@
 """M2 check: fund a campaign through a real sandbox approval, end to end through the API.
 
 Run the API first, then from backend/:
-    python -m scripts.paypal_order_demo --api http://localhost:8000
+    python -m scripts.paypal_order_demo --api http://localhost:8000   (backend needs ALLOW_PRIVATE_URLS=1 for the localhost --site-url)
 Approve in the browser as the sandbox OWNER PERSONAL account, then press Enter.
 """
 import argparse

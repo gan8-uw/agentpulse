@@ -1,4 +1,8 @@
-import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
+import {
+  NextResponse,
+  type NextRequest,
+  type NextFetchEvent,
+} from "next/server";
 
 // Any request carrying an AgentPulse visit token is logged to the backend (proof of visit).
 export function middleware(req: NextRequest, event: NextFetchEvent) {
@@ -15,9 +19,9 @@ export function middleware(req: NextRequest, event: NextFetchEvent) {
           visit_token: token,
           path: req.nextUrl.pathname,
           user_agent: req.headers.get("user-agent"),
-          ip: req.headers.get("x-forwarded-for"),
+          region: req.headers.get("x-vercel-ip-country") ?? undefined,
         }),
-      }).catch(() => {})
+      }).catch(() => {}),
     );
   }
   return NextResponse.next();

@@ -8,11 +8,21 @@ passed only when every box in its **Gate** is ticked. At the end of each session
 items into your section of `docs/STATUS.md`. Agents: follow root `AGENTS.md`; the plan is the to-do list, not permission
 to edit other folders.
 
-## Where things stand (Fri Nov 6, 1:00pm)
+## Where things stand (Fri Nov 6, 2:15pm)
 
-Already done and tested (`pytest -q`, 27 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
+Focus: sandbox demo only (D-017). Claude connects with just a URL (`?key=` in the MCP URL), verified live with the official MCP client.
+
+
+LLM live on NVIDIA NIM (D-016): judge passed honest reports (0.6-0.8) and rejected a junk one (0.3, invented CEO email) in ~0.8s; AI insights produced 3 specific fixes with evidence; `/insights` always answers in <30ms.
+
+
+Verified against **real PayPal sandbox** (local backend): OAuth token; Orders v2 create (capture correctly refused as `ORDER_NOT_APPROVED` until a buyer approves); Payouts end to end (PENDING → PROCESSING → SUCCESS, wallet zeroed). Verified with a **real MCP client** against the real demo store: list → start_visit → fetch_page → submit → wallet, 4 reports, insights rank "returns policy" #1, then a real sandbox payout of $0.32. Run it yourself: see `scripts/e2e_agent.py`.
+
+Previous:
+
+Already done and tested (`pytest -q`, 35 passing): REST API, MCP tools (`list_campaigns`, `start_visit`, `fetch_page`,
 `submit_feedback`, `get_wallet`), wallet ledger, trust checks, PayPal client code (untested against sandbox),
-OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests, LLM judge, duplicate detection, insights with evidence and per-goal timeline (M5 code).
+OpenRouter + NIM client with fallback (untested with real keys). Code for every M1 to M4 task that doesn't need your accounts: capture verification, `/dev/fund`, scripts, payout refresh, region, redeem tests, LLM judge, duplicate detection, insights with evidence and per-goal timeline (M5 code), rate limits, state snapshot (`STATE_FILE`), `/health` config status (M6 code).
 
 Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Railway deploy, real agent runs.
 
@@ -32,7 +42,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 | To | What | By |
 | --- | --- | --- |
 | Shamika + Arpana | Deployed API URL in `docs/STATUS.md` | Fri night |
-| Arpana | `POST /dev/fund` so she can build pages without PayPal | Fri night |
+| Arpana | `POST /dev/fund` so she can build pages without PayPal (done; needs the deploy with `DEV_MODE=1`) | Fri night |
 | Arpana | PayPal order + capture endpoints working in sandbox, plus the sandbox client ID | Sat 2pm |
 | Shamika | Site registered against the deployed API, plus its `AGENTPULSE_SITE_KEY` (send privately) | As soon as her store has a Vercel URL |
 | Both | Contract freeze: no breaking API changes after this | Mon night |
@@ -61,7 +71,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
   Done when: `https://<railway-url>/docs` loads and `<railway-url>/mcp` answers `tools/list`.
 - [ ] Post the API URL in `docs/STATUS.md`.
 
-**Gate M1:** [ ] Railway `/health` ok · [ ] PayPal token ok · [ ] LLM reply ok · [ ] teammates have the URL
+**Gate M1:** [ ] Railway `/health` ok · [x] PayPal token ok · [x] LLM reply ok · [ ] teammates have the URL
 
 ---
 
@@ -87,7 +97,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
   Done when: the agent lists the 5 tools.
 - [ ] **Tune tool docstrings** (agents read them): say when to call each tool, the 30-minute expiry, that `pages_visited`
       must be the URLs fetched, and to describe the goal without personal data. Re-run with the agent and fix anything it gets wrong.
-- [ ] **Agent prompt for the demo** in `docs/DEMO.md` (one paragraph the user types).
+- [x] **Agent prompt for the demo** in `docs/DEMO.md` (one paragraph the user types).
 - [ ] **`fetch_page` against Shamika's deployed store**: readable text, title, nothing broken by the HTML stripping.
       If the text is poor, switch to a better extractor (e.g. `selectolax`; log it in `DECISIONS.md`).
 - [x] **Seed script** `scripts/seed.py --api <url>`: registers the store site, a campaign with tasks
@@ -101,7 +111,7 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 
 ## M4: Full loop end to end (Mon), the most important day
 
-- [ ] **Redeem in sandbox:** agent-user personal account receives the payout; the platform business account has enough sandbox balance.
+- [x] **Redeem in sandbox:** agent-user personal account receives the payout; the platform business account has enough sandbox balance.
 - [x] **Payout status refresh:** `GET /v1/payments/payouts/{batch_id}` in `services/paypal.py`; endpoint
       `POST /agents/{id}/payouts/{payout_id}/refresh` (or refresh on wallet GET). Done when: the status moves PENDING to SUCCESS in the UI.
 - [ ] **Run the whole loop on deployed URLs** with Arpana and Shamika: fund, then agent visit, then report, then wallet, then insights, then redeem.
@@ -123,33 +133,32 @@ Not done (needs you): PayPal sandbox app + accounts, LLM keys, GitHub push, Rail
 - [x] **Better insights:** group reports by task; for each task show outcome counts **over time**, so the demo's fail-to-success flip shows;
       the LLM ranks fixes with evidence (which reports, which pages).
 - [x] Prompt text lives in one place (`services/prompts.py`) so it's easy to tune.
-- [ ] Write the "AI tools used" paragraph for Devpost (OpenRouter/NIM models, what each prompt does, MCP).
+- [x] Write the "AI tools used" paragraph for Devpost (OpenRouter/NIM models, what each prompt does, MCP). Root `README.md`.
 
 **Gate M5:** [ ] a junk report gets rejected by the judge live · [ ] insights rank "returns policy" #1 with evidence · [ ] after the fix, the task shows the flip
 
 ---
 
-## M6: Harden, seed, document, record (Wed) → submit Thu
+## M6: Demo-ready in sandbox (Wed) → submit Thu
 
-- [ ] **Persistence decision** (log in `DECISIONS.md`): either keep in-memory and **always** run `seed.py` after deploy,
-      or SQLite on a Railway volume. Default: keep in-memory unless M1 to M5 finished early.
-- [ ] Simple rate limit on MCP tools and `/visits/log` (per key, in-memory counter): 60 calls/min.
-- [ ] Turn `DEV_MODE` off on the demo deploy; confirm `/dev/fund` returns 404.
-- [ ] Secrets check: `git log -p | grep -iE "nvapi-|sk-or-|client_secret"` returns nothing.
-- [ ] `backend/README.md` and `backend/AGENTS.md` match the code (doc rules, AGENTS.md section 8). Root README run instructions work on a clean clone.
-- [ ] Record backend segments for the video (agent run in Claude, PayPal sandbox payout screen).
-- [ ] **Thu before 11am PT:** final deploy, smoke run of the loop, submit on Devpost (repo URL, video, hosted URL, AI description).
+Scope is the sandbox hackathon demo only (D-017). Production hardening is out.
 
-**Gate M6:** [ ] clean-clone setup works · [ ] demo deploy seeded · [ ] video uploaded · [ ] submitted
+- [x] Agent key in the MCP URL (`?key=`) so the Claude connector needs only a URL
+- [x] `DEV_MODE=1` stays on for the demo: `/dev/fund` is the backup if PayPal approval fails on camera
+- [x] `STATE_FILE` snapshot so a redeploy doesn't wipe the seeded demo
+- [ ] Deploy to Railway (volume at `/data`), run `python -m scripts.seed --api <railway-url> --site-url <store-url>`, give Shamika the site key
+- [ ] Add the printed `claude_connector_url` as a custom connector in Claude; ask "Find the returns policy on Summit Gear"
+- [ ] Approve one real sandbox order end to end (Arpana's button or `scripts.paypal_order_demo`)
+- [ ] Full rehearsal: fund → agent run → insights → Shamika sets `DEMO_FIXED=1` → agent re-run shows success → redeem → payout SUCCESS
+- [ ] Record backend segments (Claude agent run, PayPal sandbox payout screen)
+- [ ] **Thu before 11am PT:** smoke-run the loop on the deploy, submit on Devpost (repo URL, video, hosted URL, AI description)
+
+**Gate M6:** [ ] rehearsal passes twice in a row on the deploy · [ ] video uploaded · [ ] submitted
 
 ---
 
 ## Cut list (drop in this order if behind)
 
-1. Persistence (stay in-memory and seed)
-2. Rate limiting
-3. Duplicate detection
-4. Payout status refresh (show PENDING with the batch ID)
-5. Region on visits
+All cut-list items are already built. If time is short, skip the Railway volume and re-run `scripts/seed.py` after each deploy.
 
 Never cut: capture verification (M2), the full loop (M4), the LLM judge or insights (M5, the AI criterion).

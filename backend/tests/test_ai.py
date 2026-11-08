@@ -81,5 +81,14 @@ def test_insights_uses_llm_when_available(c, fake_llm):
     submit(c, agent, visit(c, site, camp, agent), report(["/shipping"]))
     fake_llm["reply"] = json.dumps({"summary": "Agents can't find returns.", "fixes": [
         {"title": "Add a returns policy page", "detail": "Link it in the footer.", "count": 1, "evidence": []}]})
-    ins = c.get(f"/campaigns/{camp['id']}/insights").json()
+    ins = c.get(f"/campaigns/{camp['id']}/insights?wait=true").json()
     assert ins["source"] == "llm" and ins["fixes"][0]["title"] == "Add a returns policy page"
+
+
+def test_insights_fast_path_returns_rules_while_refreshing(c, fake_llm):
+    site, camp, agent = setup(c)
+    fake_llm["reply"] = '{"score": 0.9, "reason": "ok"}'  # judge reply; insights refresh will fail to parse and stay rules
+    submit(c, agent, visit(c, site, camp, agent), report(["/shipping"]))
+    ins = c.get(f"/campaigns/{camp['id']}/insights").json()
+    assert ins["source"] in ("rules", "llm") and "refreshing" in ins
+    assert ins["fixes"]  # never empty while waiting
