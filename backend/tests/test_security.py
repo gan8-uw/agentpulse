@@ -128,6 +128,13 @@ def test_same_host_checks_the_port():
     assert not visit_svc.same_host("https://evil.example/", "https://a.example")
 
 
+def test_same_host_ignores_www():
+    assert visit_svc.same_host("https://www.a.example/", "https://a.example")
+    assert visit_svc.same_host("https://a.example/", "https://www.a.example")
+    assert not visit_svc.same_host("https://www.evil.example/", "https://a.example")
+    assert not visit_svc.same_host("https://www.a.example:6379/", "https://a.example")
+
+
 @pytest.mark.parametrize("body", [{"budget_usd": -5}, {"reward_usd": -1}, {"reward_usd": 0}, {"budget_usd": 0},
                                   {"budget_usd": 10.005}, {"budget_usd": 1, "reward_usd": 0.9}, {"tasks": [""]}])
 def test_campaign_amounts_are_validated(c, body):

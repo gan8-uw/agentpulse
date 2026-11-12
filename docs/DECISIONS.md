@@ -1,6 +1,6 @@
 # Decisions log (append-only)
 
-Last updated: 2026-11-08 by Gautham
+Last updated: 2026-11-12 by Shamika
 
 Rules: add new entries at the bottom with the next number. Never edit or delete an old entry's text. To reverse one,
 add a new entry with `Supersedes D-00X` and set the old one's Status to `Superseded by D-00Y`.
@@ -140,3 +140,11 @@ Tailwind theme and utilities load from `app/globals.css`. Preflight stays off. T
 lives in `components/ui` (`@/components/ui`).
 Why: The public home page is a Tailwind component. The company workspace was already styled without Tailwind, and a
 preflight reset would restyle it.
+
+## D-023: Shamika patches the MCP www redirect check in `backend/`
+Date: 2026-11-12 · By: Shamika · Status: Accepted
+Decision: As a one-time exception to the folder ownership rule, the `shamika` branch changes `same_host` in
+`backend/app/services/visits.py` so `www.<host>` and `<host>` count as the same site. The port check stays. A test in
+`backend/tests/test_security.py` covers it. Gautham reviews it in the pull request to `dev`.
+Why: MCP `fetch_page` refused sites that redirect the bare domain to `www.` (for example `https://nytimes.com`), so
+agents could not report on those campaigns. The fix was needed before the Nov 12 deadline.
