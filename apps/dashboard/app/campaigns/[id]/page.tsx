@@ -201,108 +201,111 @@ function CampaignView({ id }: { id: string }) {
           />
         </section>
       )}
-      <div className="insight-grid">
-        <section className="panel">
-          <div className="panel-heading">
-            <h2>What to improve</h2>
-            <Badge
-              value={
-                insights.source === "llm" ? "AI insights" : "From reports"
-              }
-            />
-          </div>
-          <div className="panel-body">
-            {insights.refreshing && (
-              <p className="muted small" role="status">
-                Updating AI insights from the latest reports…
-              </p>
-            )}
-            {insights.summary && (
-              <p className="insight-summary">{insights.summary}</p>
-            )}
-            {insights.fixes.length ? (
-              <ol className="fix-list">
-                {insights.fixes.map((fix, index) => (
-                  <li key={`${index}-${fix.title}`}>
-                    <span className="fix-rank">{index + 1}</span>
-                    <div>
-                      <h3>{fix.title}</h3>
-                      {fix.detail && <p>{fix.detail}</p>}
-                      <span className="muted small">
-                        Mentioned in {plural(fix.count, "report")}
-                      </span>
-                      <div className="evidence">
-                        {fix.evidence.map((reportId) => (
-                          <a
-                            key={reportId}
-                            href={`#report-${reportId}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              showReport(reportId);
-                            }}
-                          >
-                            Report {reportId.slice(0, 6)}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <Empty
-                icon="chart"
-                title={
-                  stats.reports
-                    ? "No gaps reported yet"
-                    : "Insights will appear here"
+      {/* Nothing to summarize until a report arrives; the reports section explains the next step. */}
+      {reports.length > 0 && (
+        <div className="insight-grid">
+          <section className="panel">
+            <div className="panel-heading">
+              <h2>What to improve</h2>
+              <Badge
+                value={
+                  insights.source === "llm" ? "AI insights" : "From reports"
                 }
-              >
-                {stats.reports
-                  ? "Agents have not reported missing information in accepted reports."
-                  : "Once agents submit accepted reports, you’ll see suggested fixes and supporting evidence."}
-              </Empty>
-            )}
-          </div>
-        </section>
-        <section className="panel">
-          <div className="panel-heading">
-            <h2>Task outcomes</h2>
-          </div>
-          <div className="panel-body">
-            {["success", "partial", "fail"].map((outcome) => (
-              <div className="outcome-row" key={outcome}>
-                <div>
-                  <Badge value={outcome} />
-                  <strong>{stats.outcomes[outcome] || 0}</strong>
+              />
+            </div>
+            <div className="panel-body">
+              {insights.refreshing && (
+                <p className="muted small" role="status">
+                  Updating AI insights from the latest reports…
+                </p>
+              )}
+              {insights.summary && (
+                <p className="insight-summary">{insights.summary}</p>
+              )}
+              {insights.fixes.length ? (
+                <ol className="fix-list">
+                  {insights.fixes.map((fix, index) => (
+                    <li key={`${index}-${fix.title}`}>
+                      <span className="fix-rank">{index + 1}</span>
+                      <div>
+                        <h3>{fix.title}</h3>
+                        {fix.detail && <p>{fix.detail}</p>}
+                        <span className="muted small">
+                          Mentioned in {plural(fix.count, "report")}
+                        </span>
+                        <div className="evidence">
+                          {fix.evidence.map((reportId) => (
+                            <a
+                              key={reportId}
+                              href={`#report-${reportId}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                showReport(reportId);
+                              }}
+                            >
+                              Report {reportId.slice(0, 6)}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <Empty
+                  icon="chart"
+                  title={
+                    stats.reports
+                      ? "No gaps reported yet"
+                      : "Insights will appear here"
+                  }
+                >
+                  {stats.reports
+                    ? "Agents have not reported missing information in accepted reports."
+                    : "Once agents submit accepted reports, you’ll see suggested fixes and supporting evidence."}
+                </Empty>
+              )}
+            </div>
+          </section>
+          <section className="panel">
+            <div className="panel-heading">
+              <h2>Task outcomes</h2>
+            </div>
+            <div className="panel-body">
+              {["success", "partial", "fail"].map((outcome) => (
+                <div className="outcome-row" key={outcome}>
+                  <div>
+                    <Badge value={outcome} />
+                    <strong>{stats.outcomes[outcome] || 0}</strong>
+                  </div>
+                  <div className="bar-track">
+                    <span
+                      className={`bar-${outcome}`}
+                      style={{
+                        width: `${stats.reports ? ((stats.outcomes[outcome] || 0) / stats.reports) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="bar-track">
-                  <span
-                    className={`bar-${outcome}`}
-                    style={{
-                      width: `${stats.reports ? ((stats.outcomes[outcome] || 0) / stats.reports) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-            <p className="muted small">
-              Accepted reports only. A failed task can still produce useful,
-              paid feedback.
-            </p>
-            <h3 className="spaced">Most common goals</h3>
-            {stats.top_queries.length ? (
-              <ul className="plain-list">
-                {stats.top_queries.map((goal) => (
-                  <li key={goal}>{goal}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">No reported goals yet.</p>
-            )}
-          </div>
-        </section>
-      </div>
+              ))}
+              <p className="muted small">
+                Accepted reports only. A failed task can still produce useful,
+                paid feedback.
+              </p>
+              <h3 className="spaced">Most common goals</h3>
+              {stats.top_queries.length ? (
+                <ul className="plain-list">
+                  {stats.top_queries.map((goal) => (
+                    <li key={goal}>{goal}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">No reported goals yet.</p>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
       {Object.keys(stats.by_goal).length > 0 && (
         <section className="panel">
           <div className="panel-heading">
@@ -382,9 +385,7 @@ function CampaignView({ id }: { id: string }) {
                 </summary>
                 <div className="report-body">
                   {!report.accepted && report.reason && (
-                    <p className="notice warning">
-                      Not paid: {report.reason}
-                    </p>
+                    <p className="notice warning">Not paid: {report.reason}</p>
                   )}
                   <dl className="detail-grid">
                     <div>
