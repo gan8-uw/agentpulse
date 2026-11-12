@@ -1,6 +1,6 @@
 # Status board
 
-Last updated: 2026-11-08 by Gautham
+Last updated: 2026-11-12 by Shamika
 
 Rules: edit **only your own section** at the end of each session. Anyone may add to "Requests". Move finished items
 to Done with the date. Keep it short.
@@ -73,6 +73,7 @@ Done:
 - 2026-11-07: real local integration registers a non-ecommerce company documentation site, creates and dev-funds a campaign, discovers it through MCP, and accepts two fetched-page reports for a $0.16 wallet balance. PayPal credentials are absent, so no sandbox Checkout capture or payout is claimed as tested.
 - 2026-11-07: dashboard follows the newer contract on `gautham` (not yet in `dev`): campaign insights poll every 5 seconds while `refreshing` is true; redeem no longer hardcodes $0.50 and shows the backend's minimum message; PayPal errors append `paypal.debug_id` when present; the agent page copies the Claude connector URL `<api>/mcp/?key=<agent key>` with the key masked; the integration guide describes MCP `signup`. Verified against `origin/gautham` run locally (`DEV_MODE=1`, no PayPal or LLM keys): MCP `signup`, three accepted reports and one duplicate rejection, $0.24 wallet, redeem 400 `wallet below $0.25 minimum`, PayPal order 502 `PayPal: invalid_client`. The connector URL and `signup` need that backend; older backends ignore `?key=`. No browser check this session; `refreshing: true` polling is not exercised because no LLM key was set.
 - 2026-11-07: root `npm run build` passes. Browser checks cover registration, URL normalization, one-time key handling, form validation, draft creation, wallet reload, report metrics/evidence/filtering, duplicate and missing-site states, and ten routes at 1440px, 390px, and 320px without overflow or browser errors.
+- 2026-11-12: the campaign page hides the "What to improve" and "Task outcomes" panels until the campaign has a report; with none, the reports section alone explains the next step. Root `npm run build` passes.
 
 ## Arpana: dashboard
 
@@ -102,3 +103,4 @@ Done:
 | Gautham | Shamika | **Please review in the PR:** dashboard demo pass on `gautham` (2026-11-08, at Gautham's request; see Gautham's Done list). Behaviour change: `/agents` and `/connect` are public, and `/agents` leads with "Open your wallet" (agent ID + key or connector URL). Your `apps/dashboard/AGENTS.md` updated to match. `npm run build` passes | Open |
 | Gautham | Shamika | Audit items in your folders (2026-11-08): `npm audit` reports 1 high and 1 moderate in `next`/`postcss`, so update to the latest Next 15 patch, not 16. Add `app/error.tsx` to the demo store (dashboard done). Vercel deploys are the critical path for the rehearsal | Open |
 | Shamika | Gautham + team | Update the consumer ownership header in `shared/contracts/api.md` to Shamika for both frontends after team agreement. The API shape is unchanged. | Requested; shared contract untouched |
+| Shamika | Gautham | MCP `fetch_page` fails on sites that redirect the bare domain to `www.` (live 2026-11-12: `https://nytimes.com` returns `the page redirects off the campaign's site`; `amazon.com` and `wikipedia.org` redirect the same way). Agents then cannot submit a report, so those campaigns stay empty in the dashboard. `same_host` in `backend/app/services/visits.py` compares exact hostnames. Suggested fix: treat `www.<host>` and `<host>` as the same site (port check unchanged), the way `list_campaigns` already ignores `www.`. The same live run on `https://www.zenithmedialabs.com` (no redirect) was accepted and credited $0.08. | Fixed on `shamika` 2026-11-12 with Shamika's OK (D-023); Gautham to review in the PR |

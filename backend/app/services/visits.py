@@ -51,11 +51,13 @@ def assert_public_host(host: str) -> None:
 
 def _host_port(url: str) -> tuple[str, int | None]:
     u = urlparse(url)
-    return (u.hostname or "").lower(), u.port or {"https": 443, "http": 80}.get(u.scheme)
+    host = (u.hostname or "").lower().removeprefix("www.")
+    return host, u.port or {"https": 443, "http": 80}.get(u.scheme)
 
 
 def same_host(a: str, b: str) -> bool:
-    """Same hostname and port (so a site can't be used to reach other ports on its host)."""
+    """Same hostname and port (so a site can't be used to reach other ports on its host).
+    `www.` is ignored, so a site that redirects example.com -> www.example.com still works."""
     return _host_port(a) == _host_port(b)
 
 
