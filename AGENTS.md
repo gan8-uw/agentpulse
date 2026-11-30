@@ -11,7 +11,7 @@ via PayPal) for a structured report on each visit: what the user wanted, what th
 missing, and whether the task worked. Site owners get AI-discovery analytics (SEO/AEO). Rewards build up in a
 wallet the **end user** owns and are redeemed to their own PayPal account.
 
-Hackathon: PayPal AI Hackathon on Devpost. **Deadline: Thu Nov 12, 2026, 12:00pm PT.**
+Built for the PayPal AI Hackathon on Devpost (submitted Nov 12, 2026).
 Requirements: working prototype, public repo with license, run instructions or hosted URL, YouTube demo < 3 min,
 meaningful use of PayPal **and** AI.
 
