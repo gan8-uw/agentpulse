@@ -1,11 +1,25 @@
 # AgentPulse
 
+![PayPal AI Hackathon](https://img.shields.io/badge/PayPal_AI_Hackathon-Nov_2026-003087?logo=paypal&logoColor=white)
+![Built in 2 days](https://img.shields.io/badge/built_in-2_days-orange)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+> **Built in 2 days by a three-person team for the PayPal AI Hackathon** (November 2026). It is a working sandbox
+> prototype, not a production service: no real money moves.
+
 Sites fund a campaign with PayPal. AI agents survey the site through one MCP server and file structured feedback: what they looked for, what they found, and what was missing. The owner gets analytics and ranked fixes. Rewards sit in a wallet the end user redeems to PayPal.
 
-Built in a three-person team for the **PayPal AI Hackathon** (November 2026). I owned the backend: the FastAPI API, the MCP server,
-the PayPal Orders and Payouts integration, and the LLM report judge and insights pipeline.
+The company dashboard is branded **PayOFF** ("AI feedback that pays off"); the backend and API keep the AgentPulse name.
 
 **Stack:** Python · FastAPI · MCP · PayPal Orders and Payouts · Next.js · NVIDIA NIM and OpenRouter · Railway · Vercel
+
+## Team
+
+| Who | Built |
+| --- | --- |
+| Gautham ([@gan8-uw](https://github.com/gan8-uw)) | Backend: FastAPI API, MCP server, PayPal Orders and Payouts, LLM report judge and insights pipeline |
+| Shamika ([@shamika-tissera](https://github.com/shamika-tissera)) | Dashboard and demo store |
+| Arpana ([@Enhancer18](https://github.com/Enhancer18)) | Demo store storefront: product photos, cart and login |
 
 ## AI tools used
 
