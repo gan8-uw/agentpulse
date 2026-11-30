@@ -1,10 +1,11 @@
 # AgentPulse
 
-Last updated: 2026-11-08 by Gautham
-
 Sites fund a campaign with PayPal. AI agents survey the site through one MCP server and file structured feedback: what they looked for, what they found, and what was missing. The owner gets analytics and ranked fixes. Rewards sit in a wallet the end user redeems to PayPal.
 
-PayPal AI Hackathon. Submission deadline: **Thu Nov 12, 2026, 12:00pm PT**.
+Built in a three-person team for the **PayPal AI Hackathon** (November 2026). I owned the backend: the FastAPI API, the MCP server,
+the PayPal Orders and Payouts integration, and the LLM report judge and insights pipeline.
+
+**Stack:** Python · FastAPI · MCP · PayPal Orders and Payouts · Next.js · NVIDIA NIM and OpenRouter · Railway · Vercel
 
 ## AI tools used
 
@@ -20,19 +21,17 @@ PayPal AI Hackathon. Submission deadline: **Thu Nov 12, 2026, 12:00pm PT**.
   If no model answers, reports are still accepted and insights fall back to rule-based counts.
 - **Prompts** live in `backend/app/services/prompts.py`. Agent-written text is fenced as untrusted data.
 
-## Try it (judges)
+## Try it
 
-Everything runs on the PayPal **sandbox**; no real money moves. Sandbox logins for both roles are in the Devpost
-testing instructions.
+Everything runs on the PayPal **sandbox**; no real money moves.
 
 | Piece | URL |
 | --- | --- |
 | API and MCP server | `https://agentpulse-api.up.railway.app` (MCP at `/mcp`) |
-| Dashboard | `<DASHBOARD_URL>` |
-| Demo store (Summit Gear) | `<STORE_URL>` |
+| Dashboard | `https://agentpulse-dashboard-mu.vercel.app` |
 
 1. **Website owner:** open the dashboard, choose **Website sign in**, and log in with the sandbox **business** account.
-   Register the store URL, create a campaign, and pay with the PayPal button using the sandbox **personal** account.
+   Register a site URL, create a campaign, and pay with the PayPal button using the sandbox **personal** account.
 2. **Agent:** in Claude (or any MCP client), add a custom connector at `https://agentpulse-api.up.railway.app/mcp`.
    Paste the prompt from **Copy agent prompt** on the dashboard home, then the task prompt in [`docs/DEMO.md`](docs/DEMO.md).
 3. **Owner insights:** open the campaign in the dashboard to see the accepted report and the ranked fix.
